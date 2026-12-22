@@ -6,7 +6,6 @@ import { getApiErrorMessage, getApiErrorStatus } from "@/lib/errors";
 import { type FormState, formDataToObject, validationErrorState } from "@/lib/form-state";
 import { clearToken, setToken } from "@/lib/session";
 import { loginSchema, registerSchema } from "@/schemas/auth";
-import * as authService from "@/services/auth.service";
 
 type LoginField = "email" | "senha";
 type RegisterField = "nome" | "email" | "senha" | "confirmarSenha";
@@ -20,6 +19,7 @@ export async function loginAction(
   if (!parsed.success) return validationErrorState(parsed.error, values, ["senha"]);
 
   try {
+    const authService = await import("@/services/auth.service");
     const token = await authService.login(parsed.data);
     await setToken(token);
   } catch (error) {
@@ -49,6 +49,8 @@ export async function registerAction(
   }
 
   try {
+    // A configuração de rede só é necessária depois da validação local.
+    const authService = await import("@/services/auth.service");
     await authService.register(parsed.data);
   } catch (error) {
     unstable_rethrow(error);
@@ -64,7 +66,7 @@ export async function registerAction(
     };
   }
 
-  redirect("/login?cadastro=ok");
+  redirect("/login");
 }
 
 export async function logoutAction() {

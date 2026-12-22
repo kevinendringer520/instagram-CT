@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ff8455"/><stop offset=".68" stop-color="#ffe1a2"/></linearGradient>
+<g id="p"><path d="M0 0Q-18-164 5-270" stroke="#102e37" stroke-width="13" fill="none"/><path fill="#07383c" d="M6-264Q-60-336-132-224Q-48-277 6-264Q-40-244-66-158Q-9-211 6-264Q51-240 72-172Q83-229 6-264Q98-280 146-223Q125-309 6-264Q70-334 123-303Q67-362 6-264Q-8-368-84-339Q-23-317 6-264"/></g></defs>
+<rect width="960" height="680" fill="url(#sky)"/><circle cx="688" cy="194" r="124" fill="#fff2bd"/>
+<path fill="#fff2c4" d="M0 136Q99 123 128 139Q195 80 243 144L412 162H0M690 224L840 210Q884 174 924 204L960 196V226Z"/>
+<path fill="#c06256" d="M0 345L173 194L284 273L351 244L494 348L741 247L960 367V680H0"/><path fill="#296564" d="M0 294L266 446L504 282L618 391L795 288L960 348V680H0"/><path fill="#083e40" d="M0 526L220 331L425 459L600 410L799 315L960 391V680H0"/>
+<path fill="none" stroke="#533c36" stroke-width="4" d="M428 112q14-2 19 11q4-13 23-12M486 88q10 1 15 10q7-11 18-10M763 80q11-1 16 8q5-10 15-9"/>
+<path d="M0 550L960 501V680H0" fill="#efa86c"/><path d="M0 680L590 520L795 549L563 680" fill="#ffe1a1"/>
+<path d="M180 333L566 206L889 320V517L566 570L180 503" fill="#032f36"/>
+<path fill="#267675" d="M196 353L557 246V410L196 434M578 246L884 338V430L578 410Z"/>
+<path d="M140 322L566 172L923 306V332L566 212L140 346" fill="#fff0c1"/>
+<path d="M140 322L566 172V213L140 346" fill="#ea834a"/>
+<path d="M160 427L565 398L914 426V448L566 436L160 449" fill="#ffc174"/>
+<path d="M566 211V570M685 252V545M791 288V529M876 317V520" stroke="#ffce83" stroke-width="17"/>
+<path d="M212 327V512M326 295V529M443 250V551" stroke="#d9663b" stroke-width="20"/>
+<use href="#p" transform="translate(125 581) scale(1.42)"/><use href="#p" transform="translate(907 543) scale(.85)"/>
+<path d="M0 425Q74 399 110 493Q209 455 236 531Q283 495 346 588L0 626M960 457Q916 439 883 530Q818 507 753 580L960 642" fill="#076157"/>
+<path d="M0 533Q79 457 155 558Q257 517 312 578L0 668M960 537Q916 490 884 553Q792 520 746 588L960 680" fill="#07383c"/></svg>

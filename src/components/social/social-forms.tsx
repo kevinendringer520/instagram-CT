@@ -1,0 +1,92 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import type { SocialProfile } from "@/types/social";
+import { ImagePicker, useLocalImage } from "./image-picker";
+
+const formStyle = "mx-auto flex w-full max-w-xl flex-col gap-5 rounded-3xl bg-white p-4 text-[#00393b] sm:p-8";
+
+function FormFooter({ label, blocked, onCancel }: {
+  label: string;
+  blocked: boolean;
+  onCancel: () => void;
+}) {
+  return (
+    <>
+      <p className="text-sm">Demonstração local. As alterações serão perdidas ao recarregar a página.</p>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="ghost" onClick={onCancel}>Cancelar</Button>
+        <Button type="submit" disabled={blocked} className="text-[#00393b]!">{label}</Button>
+      </div>
+    </>
+  );
+}
+
+export function CreatePost({ onCreate, onCancel }: {
+  onCreate: (image: string, caption: string) => void;
+  onCancel: () => void;
+}) {
+  const image = useLocalImage();
+  const [caption, setCaption] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  return (
+    <form className={formStyle} noValidate onSubmit={(event) => {
+      event.preventDefault();
+      setSubmitted(true);
+      if (image.value && !image.blocked && caption.trim()) onCreate(image.value, caption.trim());
+    }}>
+      <h1 className="text-2xl font-bold">Nova publicação</h1>
+      <ImagePicker image={image} missing={submitted} />
+      <Field
+        multiline required label="Legenda" name="caption" value={caption}
+        placeholder="O que você quer compartilhar?"
+        onChange={(event) => setCaption(event.target.value)}
+        errors={submitted && !caption.trim() ? ["Escreva uma legenda."] : undefined}
+      />
+      <FormFooter label="Publicar" blocked={image.blocked} onCancel={onCancel} />
+    </form>
+  );
+}
+
+export function EditProfile({ profile, onSave, onCancel }: {
+  profile: SocialProfile;
+  onSave: (profile: SocialProfile) => void;
+  onCancel: () => void;
+}) {
+  const image = useLocalImage(profile.avatar);
+  const [username, setUsername] = useState(profile.username);
+  const [name, setName] = useState(profile.name);
+  const [bio, setBio] = useState(profile.bio);
+  const [submitted, setSubmitted] = useState(false);
+  const invalidUsername = !username.trim() || username.trim().length > 15;
+  return (
+    <form className={formStyle} noValidate onSubmit={(event) => {
+      event.preventDefault();
+      setSubmitted(true);
+      if (image.blocked || !name.trim() || invalidUsername) return;
+      onSave({ ...profile, name: name.trim(), username: username.trim(), bio: bio.trim(), avatar: image.value });
+    }}>
+      <h1 className="text-2xl font-bold">Editar perfil</h1>
+      <ImagePicker profile image={image} />
+      <Field
+        required label="Nome" name="name" value={name}
+        onChange={(event) => setName(event.target.value)}
+        errors={submitted && !name.trim() ? ["Informe seu nome."] : undefined}
+      />
+      <Field
+        required label="Nome de usuário" name="username" value={username} maxLength={15}
+        onChange={(event) => setUsername(event.target.value)}
+        errors={submitted && invalidUsername ? ["Informe um usuário com até 15 caracteres."] : undefined}
+      />
+      <Field multiline label="Biografia" name="bio" value={bio} onChange={event => setBio(event.target.value)} />
+      <section aria-label="Prévia do perfil" className="rounded-2xl bg-teal-50 p-4">
+        <h2 className="mb-2 text-sm font-bold">Prévia do perfil</h2>
+        <strong>{name}</strong> @{username}
+        <p className="whitespace-pre-wrap">{bio}</p>
+      </section>
+      <FormFooter label="Aplicar alterações" blocked={image.blocked} onCancel={onCancel} />
+    </form>
+  );
+}

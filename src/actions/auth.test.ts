@@ -32,13 +32,13 @@ describe("loginAction", () => {
     expect(state.values).not.toHaveProperty("senha");
   });
 
-  it("salva o token e redireciona para a entrada", async () => {
+  it("salva o token e redireciona para o feed", async () => {
     loginMock.mockResolvedValue("jwt-token");
 
     await loginAction(initialFormState, form({ email: "a@ct.com", senha: "123456" }));
 
     expect(setTokenMock).toHaveBeenCalledWith("jwt-token");
-    expect(redirectMock).toHaveBeenCalledWith("/entrada");
+    expect(redirectMock).toHaveBeenCalledWith("/feed");
   });
 
   it("mostra erro de credenciais quando o backend responde 400", async () => {

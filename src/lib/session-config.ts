@@ -8,4 +8,4 @@ export const SESSION_COOKIE = "ct_token";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 2;
 
 export const PUBLIC_ROUTES = ["/login", "/cadastro"] as const;
-export const DEFAULT_PRIVATE_ROUTE = "/entrada";
+export const DEFAULT_PRIVATE_ROUTE = "/feed";

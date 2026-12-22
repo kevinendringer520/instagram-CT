@@ -26,9 +26,16 @@ describe("proxy", () => {
     expect(proxy(request("/cadastro")).headers.get("location")).toBeNull();
   });
 
-  it("manda usuários logados de /login para /entrada", () => {
+  it("libera somente a demonstração, mantendo o feed e o perfil privados", () => {
+    expect(proxy(request("/demo")).headers.get("location")).toBeNull();
+    for (const path of ["/demo/privado", "/feed", "/perfil"]) {
+      expect(proxy(request(path)).headers.get("location")).toBe("http://localhost:3000/login");
+    }
+  });
+
+  it("manda usuários logados de /login para /feed", () => {
     const res = proxy(request("/login", jwtExpiringIn(3600)));
-    expect(res.headers.get("location")).toBe("http://localhost:3000/entrada");
+    expect(res.headers.get("location")).toBe("http://localhost:3000/feed");
   });
 
   it("libera rotas privadas para quem tem sessão válida", () => {

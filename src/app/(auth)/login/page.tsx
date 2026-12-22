@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/login-form";
 
-export const metadata: Metadata = { title: "Entrar" };
+export const metadata: Metadata = {
+  title: { absolute: "Entrar | Rede social da CT Junior" },
+  description: "Entre na rede social da CT Junior para acompanhar as publicações da comunidade.",
+};
 
-export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { cadastro } = await searchParams;
-  return <LoginForm justRegistered={cadastro === "ok"} />;
+export default function LoginPage() {
+  return <LoginForm />;
 }

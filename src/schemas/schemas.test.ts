@@ -5,10 +5,10 @@ import { updatePhotoSchema } from "./profile";
 
 describe("loginSchema", () => {
   it("aceita credenciais válidas", () => {
-    expect(loginSchema.safeParse({ email: "a@ct.com", senha: "123456" }).success).toBe(true);
+    expect(loginSchema.safeParse({ email: "a@ct.com", senha: "1234" }).success).toBe(true);
   });
 
-  it("recusa senha com menos de 6 caracteres", () => {
+  it("recusa senha com menos de 4 caracteres", () => {
     const result = loginSchema.safeParse({ email: "a@ct.com", senha: "123" });
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].path).toEqual(["senha"]);
@@ -20,6 +20,19 @@ describe("registerSchema", () => {
 
   it("aceita um cadastro válido", () => {
     expect(registerSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("aceita nome com 15 caracteres e senha com 4", () => {
+    expect(registerSchema.safeParse({
+      ...valid, nome: "a".repeat(15), senha: "abcd", confirmarSenha: "abcd",
+    }).success).toBe(true);
+  });
+
+  it("recusa nome com 16 caracteres e senha com 3", () => {
+    const result = registerSchema.safeParse({
+      ...valid, nome: "a".repeat(16), senha: "abc", confirmarSenha: "abc",
+    });
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual(["nome", "senha"]);
   });
 
   it("acusa erro em confirmarSenha quando as senhas diferem", () => {

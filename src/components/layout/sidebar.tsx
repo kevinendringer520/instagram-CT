@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PiList, PiSignOut, PiX } from "react-icons/pi";
 import { logoutAction } from "@/actions/auth";
 import { Avatar } from "@/components/ui/avatar";
@@ -18,17 +18,34 @@ import { NAV_ITEMS, isActivePath } from "./nav-items";
 export function Sidebar({ user }: { user: User }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    closeButton.current?.focus();
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const opener = trigger.current;
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      document.removeEventListener("keydown", onEscape);
+      opener?.focus();
+    };
+  }, [open]);
 
   return (
     <>
       {/* Cabeçalho mobile */}
       <header className="sticky top-0 z-30 flex items-center justify-between bg-white px-4 py-3 shadow-sm lg:hidden">
-        <Link href="/entrada" aria-label="Ir para a entrada">
-          <Image src="/logo-ct-dark.svg" alt="CT Junior" width={120} height={40} className="h-9 w-auto" />
+        <Link href="/feed" aria-label="Ir para o feed" className="flex items-center gap-2 text-xl font-black">
+          <Image src="/ct-Icon.png" alt="" width={32} height={34} /> CT Junior
         </Link>
         <button
           type="button"
           onClick={() => setOpen(true)}
+          ref={trigger}
           aria-label="Abrir menu"
           aria-expanded={open}
           aria-controls="menu-principal"
@@ -48,14 +65,16 @@ export function Sidebar({ user }: { user: User }) {
       <aside
         id="menu-principal"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-white px-5 py-8 shadow-xl transition-transform",
-          "lg:translate-x-0 lg:shadow-none",
-          open ? "translate-x-0" : "-translate-x-full",
+          "fixed inset-y-0 left-0 z-50 flex w-72 max-w-full flex-col overflow-y-auto bg-white px-5 py-8 shadow-xl transition-transform",
+          "lg:visible lg:translate-x-0 lg:shadow-none",
+          open ? "translate-x-0" : "invisible -translate-x-full",
         )}
       >
         <div className="mb-10 flex items-center justify-between">
-          <Image src="/logo-ct-dark.svg" alt="CT Junior" width={160} height={56} className="h-12 w-auto" />
-          <button type="button" onClick={() => setOpen(false)} aria-label="Fechar menu" className="rounded-lg p-2 text-2xl hover:bg-black/5 lg:hidden">
+          <Link href="/feed" onClick={() => setOpen(false)} className="flex items-center gap-2 text-xl font-black">
+            <Image src="/ct-Icon.png" alt="" width={36} height={38} /> CT Junior
+          </Link>
+          <button ref={closeButton} type="button" onClick={() => setOpen(false)} aria-label="Fechar menu" className="rounded-lg p-3 text-2xl hover:bg-black/5 lg:hidden">
             <PiX />
           </button>
         </div>

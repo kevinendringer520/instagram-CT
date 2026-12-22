@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { UpdateNameForm, UpdatePhotoForm } from "@/components/profile/profile-forms";
 import { Avatar } from "@/components/ui/avatar";
 import { PageHeader } from "@/components/ui/page-header";
@@ -12,7 +13,11 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="Meu perfil" />
+      <PageHeader title="Meu perfil" action={
+        <Link href="/demo#perfil/eu" className="rounded-xl bg-ct-orange-soft px-4 py-3 font-bold text-[#00393b]">
+          Ver perfil social de demonstração
+        </Link>
+      } />
       <section className="mb-10 flex flex-col items-center gap-3 text-center">
         <Avatar name={user.name} src={user.avatarUrl} size="lg" />
         <div>

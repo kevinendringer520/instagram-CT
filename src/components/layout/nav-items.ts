@@ -1,13 +1,13 @@
 import type { IconType } from "react-icons";
-import { PiEnvelopeSimple, PiPaperPlaneTilt, PiTray, PiUserCircle } from "react-icons/pi";
+import { PiHouse, PiUserCircle, PiPlusSquare, PiMagnifyingGlass } from "react-icons/pi";
 
 export type NavItem = { href: string; label: string; icon: IconType };
 
 /** Itens do menu. Para criar uma tela nova, adicione a rota aqui. */
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/entrada", label: "Entrada", icon: PiTray },
-  { href: "/enviados", label: "Enviados", icon: PiPaperPlaneTilt },
-  { href: "/enviar", label: "Enviar e-mail", icon: PiEnvelopeSimple },
+  { href: "/feed", label: "Feed", icon: PiHouse },
+  { href: "/demo#buscar", label: "Buscar na demo", icon: PiMagnifyingGlass },
+  { href: "/demo#criar", label: "Criar na demo", icon: PiPlusSquare },
   { href: "/perfil", label: "Meu perfil", icon: PiUserCircle },
 ];
 

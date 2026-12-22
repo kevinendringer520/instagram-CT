@@ -16,6 +16,8 @@ O escopo inclui login, cadastro, logout, navegação, perfis, feed, visualizaç�
 
 ## Como conduzir a tarefa
 
+Antes de criar qualquer tela ou funcionalidade, sempre investigue se ela já existe no projeto. Se existir, adapte a implementação atual. Só crie uma nova quando não houver uma correspondente. Preserve o que já funciona e evite alterações desnecessárias fora do escopo.
+
 - **Investigação:** leia as instruções aplicáveis, a rota, os consumidores, as dependências e os testes. Relate evidências com arquivo e linha. Separe fatos, hipóteses e lacunas. Preserve os arquivos.
 - **Planejamento:** defina escopo, critérios de aceite, partes afetadas, dependências e testes. Separe o trabalho local do que exige contrato. Não implemente durante o planejamento.
 - **Implementação:** altere apenas o necessário para a tarefa autorizada. Justifique novas abstrações, dependências ou mudanças de padrão. Evite estruturas paralelas e refatorações alheias ao pedido.
@@ -55,7 +57,7 @@ O perfil atual envia `linkPhoto` por URL em `src/services/user.service.ts`. Conf
 
 ## Agentes e fluxo recomendado
 
-O agente principal define o escopo e os critérios. Selecione apenas os papéis necessários entre as definições de `.codex/agents/`, conforme a complexidade e a disponibilidade na sessão.
+O agente principal define o escopo e os critérios. Em cada tarefa, utilize os agentes e as Skills existentes que se aplicam ao trabalho. Delegue aos agentes disponíveis em `.codex/agents/` as etapas pertinentes às suas responsabilidades e aplique as orientações das Skills locais durante a execução.
 
 1. `investigador_integracao` rastreia fluxos, serviços e dependências em leitura quando houver dúvidas de arquitetura ou contrato.
 2. `especialista_ui_ux` avalia usabilidade, acessibilidade, consistência visual e responsividade antes ou depois de mudanças de interface.

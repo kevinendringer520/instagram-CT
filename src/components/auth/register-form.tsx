@@ -2,72 +2,82 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { PiEnvelopeSimple, PiKey, PiSealCheck, PiUser } from "react-icons/pi";
+import { PiUserCircleFill } from "react-icons/pi";
 import { registerAction } from "@/actions/auth";
 import { Field } from "@/components/ui/field";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/form-state";
 
+const fieldStyle = "[&>label]:sr-only";
+const photoHint = "A foto pode ser configurada no perfil após o login.";
+
 export function RegisterForm() {
   const [state, formAction] = useActionState(registerAction, initialFormState);
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-6">
+    <form data-register aria-label="Cadastro" action={formAction} noValidate className="flex flex-col gap-6">
       <FormMessage state={state} tone="dark" />
 
       <Field
         tone="dark"
-        label="Nome de usuário"
-        name="nome"
-        autoComplete="username"
-        placeholder="Seu nome"
-        icon={<PiUser />}
-        defaultValue={state.values?.nome}
-        errors={state.fieldErrors?.nome}
-      />
-      <Field
-        tone="dark"
         label="E-mail"
+        className={fieldStyle}
+        required
         name="email"
         type="email"
         autoComplete="email"
-        placeholder="seu@ctjunior.com.br"
-        icon={<PiEnvelopeSimple />}
+        placeholder="E-mail"
         defaultValue={state.values?.email}
         errors={state.fieldErrors?.email}
       />
       <Field
         tone="dark"
+        label="Nome de usuário"
+        className={fieldStyle}
+        name="nome"
+        autoComplete="username"
+        placeholder="Usuário (até 15 caracteres)"
+        required
+        maxLength={15}
+        defaultValue={state.values?.nome}
+        errors={state.fieldErrors?.nome}
+      />
+      <Field
+        tone="dark"
         label="Senha"
+        className={fieldStyle}
         name="senha"
         type="password"
         autoComplete="new-password"
-        placeholder="Mínimo de 6 caracteres"
-        icon={<PiKey />}
+        placeholder="Senha (mínimo de 4 caracteres)"
+        required
+        minLength={4}
         errors={state.fieldErrors?.senha}
       />
       <Field
         tone="dark"
         label="Confirmar senha"
+        className={fieldStyle}
         name="confirmarSenha"
         type="password"
         autoComplete="new-password"
-        placeholder="Repita a senha"
-        icon={<PiSealCheck />}
+        placeholder="Confirmar senha"
+        required
+        minLength={4}
         errors={state.fieldErrors?.confirmarSenha}
       />
 
-      <SubmitButton size="lg" pendingLabel="Cadastrando..." className="mx-auto mt-2 w-full sm:w-48">
-        Cadastrar
-      </SubmitButton>
+      <div className="register-actions">
+        <SubmitButton size="lg" pendingLabel="Cadastrando..." className="border border-white">
+          Cadastrar
+        </SubmitButton>
+        <PiUserCircleFill role="img" title={photoHint} aria-label={photoHint} className="text-white" />
+      </div>
 
-      <p className="text-center text-white/80">
-        Já tem conta?{" "}
-        <Link href="/login" className="font-semibold text-ct-orange underline underline-offset-4">
-          Voltar ao login
-        </Link>
-      </p>
+      <Link href="/login" className="mx-auto inline-flex min-h-11 items-center text-white underline underline-offset-4 hover:text-orange-200 focus-visible:outline-2 focus-visible:outline-offset-2">
+        Voltar ao login
+      </Link>
     </form>
   );
 }

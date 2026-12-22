@@ -8,8 +8,8 @@ const nunitoSans = Nunito_Sans({
 });
 
 export const metadata: Metadata = {
-  title: { default: "E-mail da CT", template: "%s | E-mail da CT" },
-  description: "Sistema de e-mails da CT Junior — template da Capacitação Continuada.",
+  title: { default: "CT Junior", template: "%s | CT Junior" },
+  description: "Rede social da comunidade CT Junior.",
 };
 
 export const viewport: Viewport = {
