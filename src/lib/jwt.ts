@@ -4,13 +4,16 @@
  * requisição falhar). Quem garante a segurança é o backend, que valida o token.
  */
 export function getTokenExpiration(token: string): number | null {
-  const [, payload] = token.split(".");
-  if (!payload) return null;
+  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return null;
+  const [header, payload, signature] = token.split(".");
 
   try {
-    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
-    const json = JSON.parse(atob(base64)) as { exp?: unknown };
-    return typeof json.exp === "number" ? json.exp : null;
+    const decode = (part: string) => atob(part.replace(/-/g, "+").replace(/_/g, "/"));
+    const { alg } = JSON.parse(decode(header));
+    if (typeof alg !== "string" || !alg.trim() || alg.toLowerCase() === "none") return null;
+    decode(signature);
+    const { exp } = JSON.parse(decode(payload));
+    return typeof exp === "number" && Number.isFinite(exp) ? exp : null;
   } catch {
     return null;
   }

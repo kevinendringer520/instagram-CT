@@ -1,15 +1,12 @@
-/** Formato devolvido pelo backend em GET /me. */
-export type UserDTO = {
-  id: string;
-  nome: string;
-  email: string;
-  fotoDePerfil: string | null;
-};
+import type { z } from "zod";
+import type { profileSchema } from "@/schemas/profile";
+
+export type UserDTO = z.infer<typeof profileSchema>;
 
 /** Formato usado pela interface. */
 export type User = {
   id: string;
   name: string;
-  email: string;
+  posts: UserDTO["posts"];
   avatarUrl: string | null;
 };

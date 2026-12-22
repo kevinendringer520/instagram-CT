@@ -1,6 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
+import Link from "next/link";
+import { publishAction } from "@/actions/posts";
+import { initialFormState } from "@/lib/form-state";
+import { FormMessage } from "@/components/ui/form-message";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import type { SocialProfile } from "@/types/social";
@@ -24,28 +29,44 @@ function FormFooter({ label, blocked, onCancel }: {
   );
 }
 
-export function CreatePost({ onCreate, onCancel }: {
+type DemoCreation = {
   onCreate: (image: string, caption: string) => void;
   onCancel: () => void;
-}) {
+};
+
+export function CreatePost({ demo }: { demo?: DemoCreation }) {
   const image = useLocalImage();
   const [caption, setCaption] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [state, submit, pending] = useActionState(async (prev: typeof initialFormState, data: FormData) => {
+    setSubmitted(true);
+    if (!image.file || image.blocked || !image.value) return initialFormState;
+    if (demo) {
+      if (caption.trim()) demo.onCreate(image.value, caption.trim());
+      return initialFormState;
+    }
+    data.set("foto", image.file);
+    return publishAction(prev, data);
+  }, initialFormState);
   return (
-    <form className={formStyle} noValidate onSubmit={(event) => {
-      event.preventDefault();
-      setSubmitted(true);
-      if (image.value && !image.blocked && caption.trim()) onCreate(image.value, caption.trim());
-    }}>
+    <form className={formStyle} noValidate action={submit}>
       <h1 className="text-2xl font-bold">Nova publicação</h1>
-      <ImagePicker image={image} missing={submitted} />
+      <fieldset disabled={pending} className="min-w-0"><ImagePicker image={image} missing={submitted} /></fieldset>
       <Field
-        multiline required label="Legenda" name="caption" value={caption}
+        multiline required={!!demo} label={demo ? "Legenda" : "Legenda (opcional)"} name="descricao" value={caption}
         placeholder="O que você quer compartilhar?"
         onChange={(event) => setCaption(event.target.value)}
-        errors={submitted && !caption.trim() ? ["Escreva uma legenda."] : undefined}
+        errors={demo && submitted && !caption.trim() ? ["Escreva uma legenda."] : undefined}
       />
-      <FormFooter label="Publicar" blocked={image.blocked} onCancel={onCancel} />
+      {demo ? <FormFooter label="Publicar" blocked={image.blocked || pending} onCancel={demo.onCancel} /> : (
+        <>
+          <FormMessage state={state} />
+          <div className="flex flex-wrap items-center justify-end gap-4">
+            <Link href="/feed" className="py-3 underline">Cancelar</Link>
+            <SubmitButton disabled={image.blocked || pending} pendingLabel="Publicando…">Publicar</SubmitButton>
+          </div>
+        </>
+      )}
     </form>
   );
 }

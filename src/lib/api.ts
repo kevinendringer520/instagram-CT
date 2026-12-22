@@ -1,6 +1,6 @@
 import "server-only";
 import axios from "axios";
-import { env } from "./env";
+import { getEnv } from "./env";
 
 /**
  * Instância do Axios usada pelos services. Roda apenas no servidor:
@@ -9,7 +9,7 @@ import { env } from "./env";
  */
 export function createApi(token?: string) {
   return axios.create({
-    baseURL: env.API_URL,
+    baseURL: getEnv().API_URL,
     timeout: 10_000,
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });

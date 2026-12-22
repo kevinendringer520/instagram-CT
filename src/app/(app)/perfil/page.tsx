@@ -1,34 +1,67 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
+import { getApiErrorStatus } from "@/lib/errors";
+import { PostList } from "@/components/social/post-list";
+import { listMyPosts } from "@/services/post.service";
 import { UpdateNameForm, UpdatePhotoForm } from "@/components/profile/profile-forms";
 import { Avatar } from "@/components/ui/avatar";
 import { PageHeader } from "@/components/ui/page-header";
-import { getCurrentUser } from "@/services/user.service";
+import { getProfile } from "@/services/user.service";
 
 export const metadata: Metadata = { title: "Meu perfil" };
 
-export default async function ProfilePage() {
-  // Mesma chamada do layout: o `cache` do React evita uma segunda requisição.
-  const user = await getCurrentUser();
+async function ProfileResult({ username }: { username: string }) {
+  const user = await getProfile(username).catch(error => {
+    unstable_rethrow(error);
+    return getApiErrorStatus(error) === 404 ? "Usuário não encontrado." : "Não foi possível consultar este perfil.";
+  });
+  if (typeof user === "string") return <p role="alert">{user}</p>;
+  return (
+      <>
+        <section className="my-6 flex flex-wrap items-center gap-3">
+          <Avatar name={user.name} src={user.avatarUrl} size="md" />
+          <h2 className="text-xl font-bold wrap-anywhere">@{user.name}</h2>
+        </section>
+        <PostList posts={user.posts} />
+      </>
+  );
+}
+
+export default async function ProfilePage({ searchParams }: PageProps<"/perfil">) {
+  const { usuario, buscar } = await searchParams;
+  const username = typeof usuario === "string" ? usuario.trim() : "";
+  if (buscar === "1" || usuario !== undefined) {
+    return (
+      <>
+        <PageHeader title="Buscar perfil" action={<Link href="/perfil">Meu perfil</Link>} />
+        <form action="/perfil" method="get" className="mb-5 flex flex-wrap gap-2">
+          <input name="usuario" required defaultValue={username} placeholder="Nome de usuário exato"
+            aria-label="Nome de usuário exato" className="min-w-0 flex-1 basis-52 rounded-xl border p-3" />
+          <button className="rounded-xl bg-ct-orange px-4 py-3 font-bold">Buscar</button>
+        </form>
+        {username && <ProfileResult username={username} />}
+      </>
+    );
+  }
+  const posts = await listMyPosts().catch(error => {
+    unstable_rethrow(error);
+    return null;
+  });
 
   return (
     <>
       <PageHeader title="Meu perfil" action={
-        <Link href="/demo#perfil/eu" className="rounded-xl bg-ct-orange-soft px-4 py-3 font-bold text-[#00393b]">
-          Ver perfil social de demonstração
+        <Link href="/perfil?buscar=1" className="rounded-xl bg-ct-orange-soft px-4 py-3 font-bold text-[#00393b]">
+          Buscar perfil
         </Link>
       } />
-      <section className="mb-10 flex flex-col items-center gap-3 text-center">
-        <Avatar name={user.name} src={user.avatarUrl} size="lg" />
-        <div>
-          <p className="text-2xl font-extrabold">{user.name}</p>
-          <p className="text-ct-black/60">{user.email}</p>
-        </div>
-      </section>
       <div className="grid gap-10 md:grid-cols-2">
         <UpdatePhotoForm />
-        <UpdateNameForm currentName={user.name} />
+        <UpdateNameForm />
       </div>
+      <h2 className="my-6 text-xl font-bold">Minhas publicações</h2>
+      {posts ? <PostList posts={posts} own /> : <p role="alert">Não foi possível carregar suas publicações.</p>}
     </>
   );
 }

@@ -27,10 +27,10 @@ describe("Formulários locais", () => {
     const create = vi.fn();
     // jsdom não decodifica imagens. Simulamos apenas a decodificação.
     vi.stubGlobal("Image", class { decode = vi.fn().mockResolvedValue(undefined); });
-    render(<CreatePost onCreate={create} onCancel={vi.fn()} />);
+    render(<CreatePost demo={{ onCreate: create, onCancel: vi.fn() }} />);
     const submit = screen.getByRole("button", { name: "Publicar" });
     await user.click(submit);
-    expect(screen.getByText("Escreva uma legenda.")).toBeVisible();
+    expect(await screen.findByText("Escreva uma legenda.")).toBeVisible();
     expect(screen.getByText("Selecione uma imagem.")).toBeVisible();
     expect(create).not.toHaveBeenCalled();
     await user.type(screen.getByLabelText("Legenda"), " Teste ");

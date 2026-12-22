@@ -14,16 +14,14 @@ vi.mock("next/navigation", () => ({ redirect: vi.fn(), unstable_rethrow: vi.fn()
 describe("LoginForm", () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it("oferece os caminhos de acesso disponíveis", async () => {
-    const user = userEvent.setup();
+  it("oferece apenas o cadastro como alternativa ao login", () => {
     render(<LoginForm />);
 
     expect(screen.queryByText(/Conta criada/)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Explorar demonstração/ })).toHaveAttribute("href", "/demo");
+    expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Clique aqui para se cadastrar!" }))
       .toHaveAttribute("href", "/cadastro");
-    await user.click(screen.getByText("Não possui senha?"));
-    expect(screen.getByText(/recuperação de senha ainda não está disponível/i)).toBeVisible();
+    expect(screen.queryByText(/Não possui senha|recuperação de senha/i)).not.toBeInTheDocument();
   });
 
   it("associa os erros aos campos inválidos sem chamar o serviço", async () => {
@@ -33,12 +31,11 @@ describe("LoginForm", () => {
     const senha = screen.getByLabelText("Senha");
     expect(senha).toHaveAttribute("type", "password");
     await user.type(email, "invalido");
-    await user.type(senha, "abc");
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
     await screen.findByText("Informe um e-mail válido");
     expect(email).toHaveAccessibleDescription("Informe um e-mail válido");
-    expect(senha).toHaveAccessibleDescription("A senha deve ter no mínimo 4 caracteres");
+    expect(senha).toHaveAccessibleDescription("Informe sua senha");
     expect(login).not.toHaveBeenCalled();
   });
 

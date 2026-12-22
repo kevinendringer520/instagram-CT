@@ -2,21 +2,22 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PiList, PiSignOut, PiX } from "react-icons/pi";
 import { logoutAction } from "@/actions/auth";
-import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
-import type { User } from "@/types/user";
 import { NAV_ITEMS, isActivePath } from "./nav-items";
 
 /**
  * Navegação principal. Em telas grandes é uma barra lateral fixa;
  * no celular vira um cabeçalho com menu em gaveta.
  */
-export function Sidebar({ user }: { user: User }) {
+export function Sidebar() {
   const pathname = usePathname();
+  const params = useSearchParams();
+  const activePath = pathname === "/feed" && params.get("criar") === "1" ? "/feed?criar=1"
+    : pathname === "/perfil" && (params.has("buscar") || params.has("usuario")) ? "/perfil?buscar=1" : pathname;
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -81,7 +82,7 @@ export function Sidebar({ user }: { user: User }) {
 
         <nav aria-label="Principal" className="flex flex-1 flex-col gap-1">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = isActivePath(pathname, href);
+            const active = isActivePath(activePath, href);
             return (
               <Link
                 key={href}
@@ -100,18 +101,12 @@ export function Sidebar({ user }: { user: User }) {
           })}
         </nav>
 
-        <div className="mt-6 flex items-center gap-3 border-t border-black/10 pt-6">
-          <Avatar name={user.name} src={user.avatarUrl} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-bold">{user.name}</p>
-            <p className="truncate text-sm text-ct-black/60">{user.email}</p>
-          </div>
-          <form action={logoutAction}>
-            <button type="submit" aria-label="Sair" title="Sair" className="rounded-lg p-2 text-2xl text-ct-black/70 hover:bg-danger/10 hover:text-danger">
-              <PiSignOut />
-            </button>
-          </form>
-        </div>
+        <form action={logoutAction} className="mt-6 border-t border-black/10 pt-6">
+          <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-lg font-semibold text-ct-black/80 hover:bg-danger/10 hover:text-danger">
+            <PiSignOut aria-hidden className="text-2xl" />
+            Sair
+          </button>
+        </form>
       </aside>
     </>
   );

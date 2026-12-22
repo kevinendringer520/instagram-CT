@@ -12,7 +12,7 @@ vi.mock("@/services/auth.service", () => ({ register: vi.fn() }));
 vi.mock("@/lib/session", () => ({ setToken: vi.fn(), clearToken: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn(), unstable_rethrow: vi.fn() }));
 
-const cadastro = { nome: "Teste", email: "teste@example.com", senha: "abcd", confirmarSenha: "abcd" };
+const cadastro = { nome: "Teste", email: "teste@example.com", senha: "abcd1!", confirmarSenha: "abcd1!" };
 
 describe("RegisterForm", () => {
   beforeEach(() => vi.resetAllMocks());
@@ -28,13 +28,13 @@ describe("RegisterForm", () => {
     expect(confirmar).toHaveAttribute("type", "password");
     await user.type(email, "invalido");
     await user.type(senha, "abc");
-    await user.type(confirmar, "abcd");
+    await user.type(confirmar, "abcd1!");
     await user.click(screen.getByRole("button", { name: "Cadastrar" }));
 
     await screen.findByText("As senhas não coincidem");
     expect(screen.getByLabelText("Nome de usuário")).toBeInvalid();
     expect(email).toHaveAccessibleDescription("Informe um e-mail válido");
-    expect(senha).toHaveAccessibleDescription("A senha deve ter no mínimo 4 caracteres");
+    expect(senha).toHaveAccessibleDescription("A senha deve ter no mínimo 6 caracteres");
     expect(confirmar).toHaveAccessibleDescription("As senhas não coincidem");
     expect(register).not.toHaveBeenCalled();
   });
@@ -60,8 +60,8 @@ describe("RegisterForm", () => {
     expect(register).toHaveBeenCalledTimes(1);
 
     falhar({ isAxiosError: true, response: { status: 409 } });
-    expect(await screen.findByRole("alert")).toHaveTextContent("Já existe uma conta com este e-mail.");
-    expect(email).toHaveAccessibleDescription("E-mail já cadastrado");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Já existe uma conta com esses dados.");
+    expect(email).not.toHaveAttribute("aria-invalid", "true");
     expect(nome).toHaveValue(cadastro.nome);
     expect(email).toHaveValue(cadastro.email);
     expect(senha).toHaveValue("");
@@ -70,7 +70,7 @@ describe("RegisterForm", () => {
     expect(redirect).not.toHaveBeenCalled();
   });
 
-  it("redireciona ao login com confirmação após cadastro bem-sucedido", async () => {
+  it("redireciona ao login após cadastro bem-sucedido", async () => {
     vi.mocked(register).mockResolvedValueOnce(undefined);
     const data = new FormData();
     for (const [key, value] of Object.entries(cadastro)) data.set(key, value);

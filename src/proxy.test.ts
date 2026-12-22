@@ -5,8 +5,9 @@ import { SESSION_COOKIE } from "@/lib/session-config";
 import { proxy } from "./proxy";
 
 function jwtExpiringIn(seconds: number) {
-  const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + seconds }));
-  return `header.${payload}.assinatura`;
+  const header = Buffer.from(JSON.stringify({ alg: "HS256" })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + seconds })).toString("base64url");
+  return `${header}.${payload}.assinatura`;
 }
 
 function request(path: string, token?: string) {
@@ -17,7 +18,7 @@ function request(path: string, token?: string) {
 
 describe("proxy", () => {
   it("manda visitantes sem sessão para /login", () => {
-    const res = proxy(request("/entrada"));
+    const res = proxy(request("/feed"));
     expect(res.headers.get("location")).toBe("http://localhost:3000/login");
   });
 
@@ -43,7 +44,7 @@ describe("proxy", () => {
   });
 
   it("remove o cookie de um token expirado", () => {
-    const res = proxy(request("/entrada", jwtExpiringIn(-10)));
+    const res = proxy(request("/feed", jwtExpiringIn(-10)));
     expect(res.headers.get("location")).toBe("http://localhost:3000/login");
     expect(res.headers.get("set-cookie")).toContain(`${SESSION_COOKIE}=;`);
   });

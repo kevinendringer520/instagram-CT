@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { imageSchema, imageTypes } from "@/schemas/image";
 
 type Selection = {
+  file?: File;
   value: string | null;
   progress?: number;
   error?: string;
@@ -24,10 +25,10 @@ export function useLocalImage(initial: string | null = null) {
   function select(files: FileList) {
     if (!files.length) return;
     stop();
-    const value = selection.value;
+    const { value, file } = selection;
     const parsed = imageSchema.safeParse(files[0]);
     if (files.length > 1 || !parsed.success) {
-      setSelection({ value, error: files.length > 1
+      setSelection({ value, file, error: files.length > 1
         ? "Selecione apenas uma imagem."
         : parsed.error?.issues[0].message });
       return;
@@ -35,21 +36,21 @@ export function useLocalImage(initial: string | null = null) {
 
     const current = new FileReader();
     reader.current = current;
-    setSelection({ value, progress: 0 });
+    setSelection({ value, file, progress: 0 });
     current.onprogress = ({ loaded, total }) => {
-      if (total) setSelection({ value, progress: Math.round(100 * loaded / total) });
+      if (total) setSelection({ value, file, progress: Math.round(100 * loaded / total) });
     };
-    current.onerror = () => setSelection({ value, error: "Não foi possível ler a imagem." });
+    current.onerror = () => setSelection({ value, file, error: "Não foi possível ler a imagem." });
     current.onload = async () => {
       const url = String(current.result);
       const preview = new Image();
       preview.src = url;
       try {
         await preview.decode();
-        if (reader.current === current) setSelection({ value: url });
+        if (reader.current === current) setSelection({ value: url, file: parsed.data });
       } catch {
         if (reader.current === current) {
-          setSelection({ value, error: "A imagem é inválida ou está corrompida." });
+          setSelection({ value, file, error: "A imagem é inválida ou está corrompida." });
         }
       }
     };
@@ -58,7 +59,7 @@ export function useLocalImage(initial: string | null = null) {
 
   function reset(value: string | null) {
     stop();
-    setSelection({ value });
+    setSelection({ value, file: value ? selection.file : undefined });
   }
 
   return { ...selection, select, reset, blocked: selection.progress !== undefined || !!selection.error };

@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 
 /**
- * Variáveis de ambiente do servidor, validadas na inicialização.
+ * Valide ao criar o cliente. O build e a demonstração não precisam da API.
  * Nunca exponha a URL/segredos do backend com o prefixo NEXT_PUBLIC_:
  * todas as chamadas à API acontecem no servidor do Next.
  */
@@ -11,4 +11,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
-export const env = envSchema.parse(process.env);
+export function getEnv() {
+  const result = envSchema.safeParse(process.env);
+  if (!result.success) throw new Error("Configuração da API indisponível.");
+  return result.data;
+}

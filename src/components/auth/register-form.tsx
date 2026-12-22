@@ -43,6 +43,7 @@ export function RegisterForm() {
         defaultValue={state.values?.nome}
         errors={state.fieldErrors?.nome}
       />
+      <p className="text-sm text-white">Use pelo menos 6 caracteres e um caractere especial na senha.</p>
       <Field
         tone="dark"
         label="Senha"
@@ -50,9 +51,9 @@ export function RegisterForm() {
         name="senha"
         type="password"
         autoComplete="new-password"
-        placeholder="Senha (mínimo de 4 caracteres)"
+        placeholder="Senha"
         required
-        minLength={4}
+        minLength={6}
         errors={state.fieldErrors?.senha}
       />
       <Field
@@ -64,7 +65,7 @@ export function RegisterForm() {
         autoComplete="new-password"
         placeholder="Confirmar senha"
         required
-        minLength={4}
+        minLength={6}
         errors={state.fieldErrors?.confirmarSenha}
       />
 

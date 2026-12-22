@@ -1,25 +1,25 @@
 import "server-only";
-import { cache } from "react";
-import type { UpdateNameInput, UpdatePhotoInput } from "@/schemas/profile";
-import type { UserDTO } from "@/types/user";
+import { profileSchema, type UpdateNameInput } from "@/schemas/profile";
 import { authedRequest } from "./http";
 import { toUser } from "./mappers";
 
-/**
- * GET /me. `cache` do React deduplica a chamada dentro da mesma renderização
- * (layout + página pedem o usuário, mas só uma requisição é feita).
- */
-export const getCurrentUser = cache(async () => {
-  const data = await authedRequest((api) => api.get<UserDTO>("/me").then((res) => res.data));
-  return toUser(data);
-});
+export async function getProfile(username: string) {
+  if (!username.trim() || /^\.{1,2}$/.test(username.trim())) throw new Error("Usuário inválido.");
+  const path = "/users/" + encodeURIComponent(username.trim());
+  const response = await authedRequest(api => api.get<unknown>(path));
+  if (response.status !== 200) throw new Error("Perfil indisponível.");
+  return toUser(profileSchema.parse(response.data));
+}
 
 /** PATCH /my-name */
 export async function updateName({ nome }: UpdateNameInput): Promise<void> {
-  await authedRequest((api) => api.patch("/my-name", { nome }));
+  const response = await authedRequest(api => api.patch("/my-name", { userName: nome }));
+  if (response.status !== 204) throw new Error("Alteração de nome não confirmada.");
 }
 
-/** PATCH /my-image */
-export async function updatePhoto({ linkPhoto }: UpdatePhotoInput): Promise<void> {
-  await authedRequest((api) => api.patch("/my-image", { linkPhoto }));
+export async function updatePhoto(foto: File): Promise<void> {
+  const body = new FormData();
+  body.set("foto", foto);
+  const response = await authedRequest(api => api.patch("/user", body));
+  if (response.status !== 204) throw new Error("Alteração de foto não confirmada.");
 }

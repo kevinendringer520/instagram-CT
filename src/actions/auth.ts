@@ -16,7 +16,7 @@ export async function loginAction(
 ): Promise<FormState<LoginField>> {
   const values = formDataToObject(formData);
   const parsed = loginSchema.safeParse(values);
-  if (!parsed.success) return validationErrorState(parsed.error, values, ["senha"]);
+  if (!parsed.success) return validationErrorState(parsed.error, { email: values.email });
 
   try {
     const authService = await import("@/services/auth.service");
@@ -24,11 +24,14 @@ export async function loginAction(
     await setToken(token);
   } catch (error) {
     unstable_rethrow(error);
+    const status = getApiErrorStatus(error);
     return {
       status: "error",
       message:
-        getApiErrorStatus(error) === 400
+        status === 401
           ? "E-mail ou senha inválidos."
+          : status === 400 ? "Confira os dados de acesso."
+          : status ? "Não foi possível entrar. Tente novamente."
           : getApiErrorMessage(error, "Não foi possível entrar. Tente novamente."),
       values: { email: values.email },
     };
@@ -45,7 +48,7 @@ export async function registerAction(
   const values = formDataToObject(formData);
   const parsed = registerSchema.safeParse(values);
   if (!parsed.success) {
-    return validationErrorState(parsed.error, values, ["senha", "confirmarSenha"]);
+    return validationErrorState(parsed.error, { nome: values.nome, email: values.email });
   }
 
   try {
@@ -59,9 +62,9 @@ export async function registerAction(
       status: "error",
       message:
         status === 409
-          ? "Já existe uma conta com este e-mail."
-          : getApiErrorMessage(error, "Não foi possível criar a conta. Tente novamente."),
-      fieldErrors: status === 409 ? { email: ["E-mail já cadastrado"] } : undefined,
+          ? "Já existe uma conta com esses dados."
+          : status === 400 ? "Confira os dados do cadastro."
+          : status ? "Não foi possível criar a conta. Tente novamente." : getApiErrorMessage(error, "Não foi possível criar a conta. Tente novamente."),
       values: { nome: values.nome, email: values.email },
     };
   }

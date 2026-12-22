@@ -1,13 +1,14 @@
 import { Sidebar } from "@/components/layout/sidebar";
-import { getCurrentUser } from "@/services/user.service";
+import { getToken } from "@/lib/session";
+import { redirect } from "next/navigation";
 
-/** Layout das rotas autenticadas. O proxy garante que só chega aqui quem tem sessão. */
+/** A identidade não é inferida do JWT. Cada serviço valida a autorização com a API. */
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const user = await getCurrentUser();
+  if (!(await getToken())) redirect("/login");
 
   return (
     <div className="min-h-screen">
-      <Sidebar user={user} />
+      <Sidebar />
       <main className="p-4 sm:p-8 lg:ml-72">
         <div className="mx-auto max-w-4xl rounded-3xl bg-white p-5 shadow-sm sm:p-8">{children}</div>
       </main>

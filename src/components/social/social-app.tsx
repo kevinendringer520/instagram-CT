@@ -178,10 +178,10 @@ export function SocialApp() {
         if (post) return <><h1>Publicação</h1><Publication post={post} profiles={profiles} detail update={update} /></>;
         break;
       case "criar":
-        return <CreatePost onCancel={() => { window.location.hash = "feed"; }} onCreate={(image, caption) => {
+        return <CreatePost demo={{ onCancel: () => { window.location.hash = "feed"; }, onCreate: (image, caption) => {
           setPosts(list => [{ id: String(list.length + 1), author: me.id, image, caption, time: "Agora", likes: 0, liked: false, comments: [] }, ...list]);
           window.location.hash = "feed";
-        }} />;
+        } }} />;
       case "editar":
         return <EditProfile profile={me} onCancel={() => { window.location.hash = "perfil/eu"; }} onSave={next => {
           setProfiles(list => list.map(p => p.id === me.id ? next : p));

@@ -9,7 +9,6 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/form-state";
 
 const fieldStyle = "[&>label]:sr-only";
-const linkStyle = "inline-flex min-h-8 items-center justify-center underline underline-offset-4 hover:text-orange-200 focus-visible:outline-2 focus-visible:outline-offset-2";
 
 export function LoginForm() {
   const [state, formAction] = useActionState(loginAction, initialFormState);
@@ -35,7 +34,7 @@ export function LoginForm() {
         className={fieldStyle}
         name="senha"
         type="password"
-        minLength={4}
+        required
         autoComplete="current-password"
         placeholder="Senha"
         errors={state.fieldErrors?.senha}
@@ -45,18 +44,12 @@ export function LoginForm() {
         Entrar
       </SubmitButton>
 
-      <div className="text-center text-white">
-        <details>
-          <summary className={`${linkStyle} cursor-pointer list-none`}>Não possui senha?</summary>
-          <p className="pb-2 text-sm text-white/85">A recuperação de senha ainda não está disponível.</p>
-        </details>
-        <Link href="/cadastro" className={linkStyle}>
-          Clique aqui para se cadastrar!
-        </Link>
-        <div className="mt-2 text-sm text-orange-200">
-          <Link href="/demo" className={linkStyle}>Explorar demonstração sem login</Link>
-        </div>
-      </div>
+      <Link
+        href="/cadastro"
+        className="flex min-h-11 items-center justify-center text-center text-white underline underline-offset-4 hover:text-orange-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        Clique aqui para se cadastrar!
+      </Link>
     </form>
   );
 }

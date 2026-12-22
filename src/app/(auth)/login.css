@@ -71,7 +71,7 @@
   }
 
   @media (height > 500px) and ((any-pointer: coarse) or (width <= 768px)) {
-    form :is(summary, a) {
+    form a {
       min-height: 44px;
     }
   }

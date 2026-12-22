@@ -1,0 +1,38 @@
+import "server-only";
+import { z } from "zod";
+import { likeSchema, postsSchema } from "@/schemas/post";
+import { authedRequest } from "./http";
+
+async function list(path: "/posts" | "/my-posts") {
+  const response = await authedRequest(api => api.get<unknown>(path));
+  if (response.status !== 200) throw new Error("Listagem indisponível.");
+  return postsSchema.parse(response.data).posts;
+}
+
+export const listPosts = () => list("/posts");
+export const listMyPosts = () => list("/my-posts");
+
+export async function createPost(foto: File, descricao: string) {
+  const body = new FormData();
+  body.set("foto", foto);
+  if (descricao.trim()) body.set("descricao", descricao.trim());
+  const response = await authedRequest(api => api.post<unknown>("/post", body));
+  if (response.status !== 201) throw new Error("Criação não confirmada.");
+  return z.object({ id: z.uuid() }).parse(response.data).id;
+}
+
+export async function updatePost(id: string, descricao: string) {
+  const response = await authedRequest(api => api.patch(`/post/${id}`, { descricao }));
+  if (response.status !== 204) throw new Error("Edição não confirmada.");
+}
+
+export async function deletePost(id: string) {
+  const response = await authedRequest(api => api.delete(`/post/${id}`));
+  if (response.status !== 200) throw new Error("Exclusão não confirmada.");
+}
+
+export async function toggleLike(id: string) {
+  const response = await authedRequest(api => api.post<unknown>(`/posts/${id}/like`));
+  if (response.status !== 200) throw new Error("Curtida não confirmada.");
+  return likeSchema.parse(response.data);
+}

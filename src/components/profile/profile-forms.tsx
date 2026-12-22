@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { PiImage, PiPencilSimple } from "react-icons/pi";
+import { PiPencilSimple } from "react-icons/pi";
+import { ImagePicker, useLocalImage } from "@/components/social/image-picker";
 import { updateNameAction, updatePhotoAction } from "@/actions/profile";
 import { Field } from "@/components/ui/field";
 import { FormMessage } from "@/components/ui/form-message";
@@ -9,38 +10,39 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/form-state";
 
 export function UpdatePhotoForm() {
-  const [state, formAction] = useActionState(updatePhotoAction, initialFormState);
+  const image = useLocalImage();
+  const [state, formAction, pending] = useActionState(async (prev: typeof initialFormState, data: FormData) => {
+    if (image.file && !image.blocked) data.set("foto", image.file);
+    const result = await updatePhotoAction(prev, data);
+    if (result.status === "success") image.reset(null);
+    return result;
+  }, initialFormState);
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-4">
-      <Field
-        label="Link da foto de perfil"
-        name="linkPhoto"
-        type="url"
-        placeholder="https://..."
-        icon={<PiImage />}
-        defaultValue={state.status === "error" ? state.values?.linkPhoto : undefined}
-        errors={state.fieldErrors?.linkPhoto}
-      />
+      <fieldset className="min-w-0" disabled={pending}>
+        <legend className="mb-2 font-semibold">Foto de perfil</legend>
+        <ImagePicker profile image={image} />
+      </fieldset>
       <FormMessage state={state} />
-      <SubmitButton variant="secondary" pendingLabel="Salvando..." className="self-end">
+      <SubmitButton disabled={image.blocked || !image.file || pending} variant="secondary" pendingLabel="Salvando..." className="self-end">
         Alterar foto
       </SubmitButton>
     </form>
   );
 }
 
-export function UpdateNameForm({ currentName }: { currentName: string }) {
+export function UpdateNameForm() {
   const [state, formAction] = useActionState(updateNameAction, initialFormState);
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-4">
       <Field
-        label="Nome"
+        label="Novo nome de usuário"
         name="nome"
-        autoComplete="name"
+        autoComplete="username"
         icon={<PiPencilSimple />}
-        defaultValue={state.values?.nome ?? currentName}
+        defaultValue={state.values?.nome}
         errors={state.fieldErrors?.nome}
       />
       <FormMessage state={state} />

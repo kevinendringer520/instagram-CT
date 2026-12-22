@@ -41,10 +41,10 @@ describe("loginAction", () => {
     expect(redirectMock).toHaveBeenCalledWith("/feed");
   });
 
-  it("mostra erro de credenciais quando o backend responde 400", async () => {
+  it("mostra erro de credenciais quando o backend responde 401", async () => {
     const config = { headers: new AxiosHeaders() };
     loginMock.mockRejectedValue(
-      new AxiosError("bad", "ERR", config, null, { status: 400, data: {}, statusText: "", headers: {}, config }),
+      new AxiosError("bad", "ERR", config, null, { status: 401, data: {}, statusText: "", headers: {}, config }),
     );
 
     const state = await loginAction(initialFormState, form({ email: "a@ct.com", senha: "123456" }));

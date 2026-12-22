@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { photoUrl, postSchema } from "./post";
 
 export const updateNameSchema = z.object({
   nome: z.string().trim().min(1, { error: "O nome não pode ficar vazio" }),
@@ -6,11 +7,9 @@ export const updateNameSchema = z.object({
 
 export type UpdateNameInput = z.infer<typeof updateNameSchema>;
 
-export const updatePhotoSchema = z.object({
-  linkPhoto: z.url({
-    protocol: /^https?$/,
-    error: "Informe um link http(s) válido para a imagem",
-  }),
+export const profileSchema = z.object({
+  id: z.uuid(),
+  username: z.string(),
+  fotoDePerfilUrl: photoUrl.nullable(),
+  posts: z.array(postSchema),
 });
-
-export type UpdatePhotoInput = z.infer<typeof updatePhotoSchema>;
