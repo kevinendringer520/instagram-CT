@@ -1,11 +1,23 @@
 import { AxiosError, AxiosHeaders } from "axios";
 import { describe, expect, it } from "vitest";
-import { NETWORK_ERROR_MESSAGE, getApiErrorMessage, getApiErrorStatus } from "./errors";
+import { NETWORK_ERROR_MESSAGE, getApiErrorMessage, getApiErrorStatus, getPhotoUploadError } from "./errors";
 
 function axiosErrorWith(status: number, data: unknown) {
   const config = { headers: new AxiosHeaders() };
   return new AxiosError("falhou", "ERR", config, null, { status, data, statusText: "", headers: {}, config });
 }
+
+describe("getPhotoUploadError", () => {
+  it("distingue demora, perda de conexão e resposta do servidor sem expor detalhes internos", () => {
+    expect(getPhotoUploadError(new AxiosError("timeout", "ECONNABORTED"))).toMatch(/demorou demais/);
+    expect(getPhotoUploadError(new AxiosError("offline"))).toMatch(/Conexão interrompida/);
+    expect(getPhotoUploadError(axiosErrorWith(415, {}))).toMatch(/formato/);
+    const mensagem = getPhotoUploadError(axiosErrorWith(500, { message: "detalhes internos" }));
+    expect(mensagem).toMatch(/antes de reenviar/);
+    expect(mensagem).not.toContain("detalhes internos");
+    expect(getPhotoUploadError(axiosErrorWith(409, {}))).toBeUndefined();
+  });
+});
 
 describe("getApiErrorMessage", () => {
   it("usa a mensagem enviada pelo backend", () => {

@@ -14,6 +14,28 @@ vi.mock("next/navigation", () => ({ redirect: vi.fn(), unstable_rethrow: vi.fn()
 describe("LoginForm", () => {
   beforeEach(() => vi.resetAllMocks());
 
+  it("alterna a senha por clique e teclado sem apagar o valor nem enviar", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    const envio = vi.fn();
+    screen.getByRole("form", { name: "Entrar" }).addEventListener("submit", envio);
+    const senha = screen.getByLabelText("Senha");
+    expect(senha).toHaveAttribute("type", "password");
+    await user.type(senha, "sintetica");
+    await user.tab();
+    const mostrar = screen.getByRole("button", { name: "Mostrar senha" });
+    expect(mostrar).toHaveFocus();
+    expect(mostrar).toHaveAttribute("type", "button");
+    await user.keyboard("{Enter}");
+    expect(senha).toHaveAttribute("type", "text");
+    expect(senha).toHaveAttribute("autocomplete", "current-password");
+    expect(senha).toHaveValue("sintetica");
+    await user.click(screen.getByRole("button", { name: "Ocultar senha" }));
+    expect(senha).toHaveAttribute("type", "password");
+    expect(senha).toHaveValue("sintetica");
+    expect(envio).not.toHaveBeenCalled();
+  });
+
   it("oferece apenas o cadastro como alternativa ao login", () => {
     render(<LoginForm />);
 
@@ -48,12 +70,15 @@ describe("LoginForm", () => {
     const senha = screen.getByLabelText("Senha");
     await user.type(email, "teste@example.com");
     await user.type(senha, "sintetica");
+    await user.click(screen.getByRole("button", { name: "Mostrar senha" }));
+    expect(senha).toHaveAttribute("type", "text");
     const button = screen.getByRole("button", { name: "Entrar" });
     await user.click(button);
     expect(button).toBeDisabled();
     expect(button).toHaveTextContent("Entrando...");
     await user.click(button);
     expect(login).toHaveBeenCalledTimes(1);
+    expect(login).toHaveBeenCalledWith({ email: "teste@example.com", senha: "sintetica" });
 
     falhar(new AxiosError("offline"));
     expect(await screen.findByRole("alert")).toHaveTextContent(NETWORK_ERROR_MESSAGE);

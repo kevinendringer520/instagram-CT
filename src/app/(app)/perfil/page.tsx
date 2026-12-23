@@ -7,7 +7,7 @@ import { listMyPosts } from "@/services/post.service";
 import { UpdateNameForm, UpdatePhotoForm } from "@/components/profile/profile-forms";
 import { Avatar } from "@/components/ui/avatar";
 import { PageHeader } from "@/components/ui/page-header";
-import { getProfile } from "@/services/user.service";
+import { getCurrentUser, getProfile } from "@/services/user.service";
 
 export const metadata: Metadata = { title: "Meu perfil" };
 
@@ -44,14 +44,28 @@ export default async function ProfilePage({ searchParams }: PageProps<"/perfil">
       </>
     );
   }
-  const posts = await listMyPosts().catch(error => {
+  function handleLoadError(error: unknown) {
     unstable_rethrow(error);
     return null;
-  });
+  }
+  const [currentUser, posts] = await Promise.all([
+    getCurrentUser().then(async user => {
+      const profile = await getProfile(user.username).catch(handleLoadError);
+      const avatarUrl = profile?.id === user.id ? profile.avatarUrl : null;
+      return { ...user, avatarUrl };
+    }).catch(handleLoadError),
+    listMyPosts().catch(handleLoadError),
+  ]);
 
   return (
     <>
-      <PageHeader title="Meu perfil" action={
+      <PageHeader title="Meu perfil" description={currentUser
+        ? <span className="flex items-center gap-3 wrap-anywhere">
+            {currentUser.avatarUrl && <Avatar name={currentUser.username} src={currentUser.avatarUrl} size="md" />}
+            @{currentUser.username}
+          </span>
+        : <span role="alert">Não foi possível carregar seu nome de usuário.</span>
+      } action={
         <Link href="/perfil?buscar=1" className="rounded-xl bg-ct-orange-soft px-4 py-3 font-bold text-[#00393b]">
           Buscar perfil
         </Link>

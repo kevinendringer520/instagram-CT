@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { likeSchema, postsSchema } from "@/schemas/post";
-import { authedRequest } from "./http";
+import { authedRequest, PHOTO_UPLOAD_TIMEOUT_MS } from "./http";
 
 async function list(path: "/posts" | "/my-posts") {
   const response = await authedRequest(api => api.get<unknown>(path));
@@ -16,7 +16,7 @@ export async function createPost(foto: File, descricao: string) {
   const body = new FormData();
   body.set("foto", foto);
   if (descricao.trim()) body.set("descricao", descricao.trim());
-  const response = await authedRequest(api => api.post<unknown>("/post", body));
+  const response = await authedRequest(api => api.post<unknown>("/post", body, { timeout: PHOTO_UPLOAD_TIMEOUT_MS }));
   if (response.status !== 201) throw new Error("Criação não confirmada.");
   return z.object({ id: z.uuid() }).parse(response.data).id;
 }

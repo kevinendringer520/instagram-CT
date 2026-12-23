@@ -17,6 +17,14 @@ describe("Contrato de autenticação com HTTP simulado", () => {
     await expect(register(input)).rejects.toThrow();
   });
 
+  it("preserva o access_token recebido no login sem exigir outros dados de perfil", async () => {
+    const header = btoa(JSON.stringify({ alg: "HS256" })).replace(/=+$/, "");
+    const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 600 })).replace(/=+$/, "");
+    const token = `${header}.${payload}.assinatura`;
+    post.mockResolvedValueOnce({ status: 200, data: { access_token: token } });
+    await expect(login(input)).resolves.toBe(token);
+  });
+
   it("envia email e password e recusa resposta sem access_token", async () => {
     post.mockResolvedValueOnce({ status: 200, data: {} });
     await expect(login(input)).rejects.toThrow();

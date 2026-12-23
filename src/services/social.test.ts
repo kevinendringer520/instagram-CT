@@ -6,7 +6,8 @@ import { getProfile, updateName, updatePhoto } from "./user.service";
 const api = vi.hoisted(() => ({
   get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn(),
 }));
-vi.mock("./http", () => ({
+vi.mock("./http", async importOriginal => ({
+  ...await importOriginal<typeof import("./http")>(),
   authedRequest: (request: (client: typeof api) => unknown) => request(api),
 }));
 
@@ -36,6 +37,7 @@ describe("Serviços de publicações", () => {
     expect(await createPost(foto, descricao)).toBe(post.id);
     const [path, body] = api.post.mock.calls[0];
     expect(path).toBe("/post");
+    expect(api.post.mock.calls[0][2].timeout).toBe(30_000);
     expect(body).toBeInstanceOf(FormData);
     expect(body.get("foto")).toBe(foto);
     expect(body.get("descricao")).toBe(descricao || null);
@@ -89,6 +91,7 @@ describe("Serviços de perfil", () => {
     await updatePhoto(foto);
     const [path, body] = api.patch.mock.calls[1];
     expect(path).toBe("/user");
+    expect(api.patch.mock.calls[1][2].timeout).toBe(30_000);
     expect(body).toBeInstanceOf(FormData);
     expect([...body.entries()]).toEqual([["foto", foto]]);
   });

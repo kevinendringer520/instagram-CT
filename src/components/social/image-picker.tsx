@@ -79,6 +79,7 @@ export function ImagePicker({ image, profile = false, missing = false }: {
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
+          if (event.currentTarget.querySelector("input:disabled")) return;
           image.select(event.dataTransfer.files);
         }}
       >

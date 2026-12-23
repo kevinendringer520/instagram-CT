@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
-import { getApiErrorStatus } from "@/lib/errors";
+import { getApiErrorStatus, getPhotoUploadError } from "@/lib/errors";
 import type { FormState } from "@/lib/form-state";
 import { getToken } from "@/lib/session";
 import { validatePhoto } from "@/lib/validate-photo";
@@ -37,7 +37,8 @@ export async function publishAction(_: FormState, data: FormData): Promise<FormS
     if (typeof foto === "string") return { status: "error", message: foto };
     await posts.createPost(foto, descricao.data);
   } catch (error) {
-    return failure(error);
+    const message = getPhotoUploadError(error);
+    return message ? { status: "error", message } : failure(error);
   }
   refreshPosts();
   redirect("/feed");

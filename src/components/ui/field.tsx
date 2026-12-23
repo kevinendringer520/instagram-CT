@@ -1,8 +1,12 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+"use client";
+
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { PiEye, PiEyeClosed } from "react-icons/pi";
 import { cn } from "@/lib/cn";
 
 type BaseProps = {
   label: string;
+  passwordLabel?: string;
   icon?: ReactNode;
   errors?: string[];
   /** "dark" para os formulários sobre fundo preto (login/cadastro). */
@@ -14,7 +18,10 @@ type TextareaFieldProps = BaseProps & ComponentProps<"textarea"> & { multiline: 
 
 /** Campo com label acessível, ícone opcional e mensagens de erro do Zod. */
 export function Field(props: InputFieldProps | TextareaFieldProps) {
-  const { label, icon, errors, tone = "light", className, multiline, ...rest } = props;
+  const { label, passwordLabel = "senha", icon, errors, tone = "light", className, multiline, ...rest } = props;
+  const [visible, setVisible] = useState(false);
+  const isPassword = !props.multiline && props.type === "password";
+  const EyeIcon = visible ? PiEyeClosed : PiEye;
   const generatedId = useId();
   const id = rest.id ?? generatedId;
   const errorId = `${id}-error`;
@@ -57,7 +64,19 @@ export function Field(props: InputFieldProps | TextareaFieldProps) {
             aria-describedby={hasError ? errorId : undefined}
             className={cn(control, "text-lg")}
             {...(rest as ComponentProps<"input">)}
+            type={isPassword && visible ? "text" : (rest as ComponentProps<"input">).type}
           />
+        )}
+        {isPassword && (
+          <button
+            type="button"
+            aria-label={`${visible ? "Ocultar" : "Mostrar"} ${passwordLabel}`}
+            aria-controls={id}
+            onClick={() => setVisible(value => !value)}
+            className="flex w-11 shrink-0 cursor-pointer items-center justify-center self-stretch rounded-md text-2xl text-ct-black transition-colors hover:bg-ct-orange/20 focus-visible:outline-2 focus-visible:-outline-offset-2"
+          >
+            <EyeIcon aria-hidden="true" />
+          </button>
         )}
       </div>
       {hasError && (

@@ -17,6 +17,35 @@ const cadastro = { nome: "Teste", email: "teste@example.com", senha: "abcd1!", c
 describe("RegisterForm", () => {
   beforeEach(() => vi.resetAllMocks());
 
+  it("alterna a senha e a confirmação de forma independente sem enviar o cadastro", async () => {
+    const user = userEvent.setup();
+    render(<RegisterForm />);
+    const envio = vi.fn();
+    screen.getByRole("form", { name: "Cadastro" }).addEventListener("submit", envio);
+    const senha = screen.getByLabelText("Senha");
+    const confirmar = screen.getByLabelText("Confirmar senha");
+    await user.type(senha, cadastro.senha);
+    await user.type(confirmar, "outra!");
+
+    await user.click(screen.getByRole("button", { name: "Mostrar senha" }));
+    expect(senha).toHaveAttribute("type", "text");
+    expect(confirmar).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Mostrar confirmação de senha" }));
+    expect(senha).toHaveAttribute("type", "text");
+    expect(confirmar).toHaveAttribute("type", "text");
+    expect(senha).toHaveAttribute("autocomplete", "new-password");
+    expect(confirmar).toHaveAttribute("autocomplete", "new-password");
+
+    await user.click(screen.getByRole("button", { name: "Ocultar senha" }));
+    expect(senha).toHaveAttribute("type", "password");
+    expect(confirmar).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "Ocultar confirmação de senha" }));
+    expect(confirmar).toHaveAttribute("type", "password");
+    expect(senha).toHaveValue(cadastro.senha);
+    expect(confirmar).toHaveValue("outra!");
+    expect(envio).not.toHaveBeenCalled();
+  });
+
   it("oferece retorno ao login e informa erros locais sem enviar dados inválidos", async () => {
     const user = userEvent.setup();
     render(<RegisterForm />);
@@ -52,12 +81,14 @@ describe("RegisterForm", () => {
     await user.type(email, cadastro.email);
     await user.type(senha, cadastro.senha);
     await user.type(confirmar, cadastro.confirmarSenha);
+    await user.click(screen.getByRole("button", { name: "Mostrar confirmação de senha" }));
     const button = screen.getByRole("button", { name: "Cadastrar" });
     await user.click(button);
     expect(button).toBeDisabled();
     expect(button).toHaveTextContent("Cadastrando...");
     await user.click(button);
     expect(register).toHaveBeenCalledTimes(1);
+    expect(register).toHaveBeenCalledWith(cadastro);
 
     falhar({ isAxiosError: true, response: { status: 409 } });
     expect(await screen.findByRole("alert")).toHaveTextContent("Já existe uma conta com esses dados.");

@@ -55,7 +55,11 @@
     }
   }
 
-  button {
+  input::-ms-reveal {
+    display: none;
+  }
+
+  button[type="submit"] {
     color: #00393b;
     width: 30%;
     min-width: min(100%, 7rem);
@@ -174,7 +178,7 @@
     }
   }
 
-  button {
+  button[type="submit"] {
     width: 43%;
     min-width: fit-content;
   }

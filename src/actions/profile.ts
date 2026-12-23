@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
-import { getApiErrorStatus } from "@/lib/errors";
+import { getApiErrorStatus, getPhotoUploadError } from "@/lib/errors";
 import { type FormState, validationErrorState } from "@/lib/form-state";
 import { updateNameSchema } from "@/schemas/profile";
 import { getToken } from "@/lib/session";
@@ -44,6 +44,8 @@ export async function updatePhotoAction(
     await userService.updatePhoto(foto);
   } catch (error) {
     unstable_rethrow(error);
+    const message = getPhotoUploadError(error);
+    if (message) return { status: "error", message };
     const status = getApiErrorStatus(error);
     return {
       status: "error",

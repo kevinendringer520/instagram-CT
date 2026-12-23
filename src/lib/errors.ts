@@ -1,5 +1,15 @@
 import { isAxiosError } from "axios";
 
+export function getPhotoUploadError(error: unknown): string | undefined {
+  if (!isAxiosError(error)) return;
+  if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+    return "O envio demorou demais. Confira em Meu perfil, em outra aba, se a foto foi salva antes de reenviar.";
+  }
+  if (!error.response) return "Conexão interrompida. Confira se a foto foi salva antes de reenviar.";
+  if (error.response.status === 415) return "O servidor recusou o formato da imagem.";
+  if (error.response.status >= 500) return "Erro no servidor. Confira se a foto foi salva antes de reenviar.";
+}
+
 export const NETWORK_ERROR_MESSAGE =
   "Não foi possível conectar ao servidor. Verifique se o backend está rodando.";
 

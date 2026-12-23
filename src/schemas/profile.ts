@@ -7,6 +7,11 @@ export const updateNameSchema = z.object({
 
 export type UpdateNameInput = z.infer<typeof updateNameSchema>;
 
+export const currentUserSchema = z.object({
+  id: z.string(),
+  username: z.string().trim().min(1),
+});
+
 export const profileSchema = z.object({
   id: z.uuid(),
   username: z.string(),

@@ -3,17 +3,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { initialFormState } from "@/lib/form-state";
 
 // Exemplo de como testar uma Server Action isolando rede, cookies e navegação.
-const { loginMock, setTokenMock, redirectMock } = vi.hoisted(() => ({
+const { loginMock, setTokenMock, clearTokenMock, redirectMock } = vi.hoisted(() => ({
   loginMock: vi.fn(),
   setTokenMock: vi.fn(),
+  clearTokenMock: vi.fn(),
   redirectMock: vi.fn(),
 }));
 
 vi.mock("@/services/auth.service", () => ({ login: loginMock, register: vi.fn() }));
-vi.mock("@/lib/session", () => ({ setToken: setTokenMock, clearToken: vi.fn() }));
+vi.mock("@/lib/session", () => ({ setToken: setTokenMock, clearToken: clearTokenMock }));
 vi.mock("next/navigation", () => ({ redirect: redirectMock, unstable_rethrow: vi.fn() }));
 
-const { loginAction } = await import("./auth");
+const { loginAction, logoutAction } = await import("./auth");
 
 function form(values: Record<string, string>) {
   const data = new FormData();
@@ -21,9 +22,19 @@ function form(values: Record<string, string>) {
   return data;
 }
 
-describe("loginAction", () => {
-  beforeEach(() => vi.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
+describe("logoutAction", () => {
+  it("limpa a sessão antes de redirecionar para o login", async () => {
+    await logoutAction();
+
+    expect(clearTokenMock).toHaveBeenCalledTimes(1);
+    expect(clearTokenMock).toHaveBeenCalledBefore(redirectMock);
+    expect(redirectMock).toHaveBeenCalledWith("/login");
+  });
+});
+
+describe("loginAction", () => {
   it("não chama a API quando o formulário é inválido", async () => {
     const state = await loginAction(initialFormState, form({ email: "invalido", senha: "1" }));
 

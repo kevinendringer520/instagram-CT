@@ -1,15 +1,44 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { setToken } from "./session";
+import { clearToken, getToken, setToken } from "./session";
 import { SESSION_COOKIE } from "./session-config";
 
-const { set, expiration } = vi.hoisted(() => ({ set: vi.fn(), expiration: vi.fn() }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ set }) }));
-vi.mock("./jwt", () => ({ getTokenExpiration: expiration }));
+const { get, set, remove, expiration, expired } = vi.hoisted(() => ({
+  get: vi.fn(), set: vi.fn(), remove: vi.fn(), expiration: vi.fn(), expired: vi.fn(),
+}));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get, set, delete: remove }) }));
+vi.mock("./jwt", () => ({ getTokenExpiration: expiration, isTokenExpired: expired }));
 
-describe("Duração do cookie com expiração simulada", () => {
+describe("Sessão com cookie e expiração simulados", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
+  });
+
+  it("retorna o token do cookie quando a sessão está válida", async () => {
+    get.mockReturnValueOnce({ value: "token-sintetico" });
+    expired.mockReturnValueOnce(false);
+    await expect(getToken()).resolves.toBe("token-sintetico");
+    expect(get).toHaveBeenCalledWith(SESSION_COOKIE);
+    expect(expired).toHaveBeenCalledWith("token-sintetico");
+  });
+
+  it("ignora o token expirado", async () => {
+    get.mockReturnValueOnce({ value: "token-expirado" });
+    expired.mockReturnValueOnce(true);
+    await expect(getToken()).resolves.toBeUndefined();
+    expect(expired).toHaveBeenCalledWith("token-expirado");
+  });
+
+  it("não verifica expiração quando o cookie está ausente", async () => {
+    get.mockReturnValueOnce(undefined);
+    await expect(getToken()).resolves.toBeUndefined();
+    expect(expired).not.toHaveBeenCalled();
+  });
+
+  it("remove apenas o cookie de sessão ao sair", async () => {
+    await clearToken();
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(remove).toHaveBeenCalledWith(SESSION_COOKIE);
   });
 
   it.each([[60, 60], [10000, 7200]])("limita a sessão com %i segundos restantes", async (ttl, maxAge) => {

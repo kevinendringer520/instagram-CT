@@ -59,6 +59,7 @@ export function RegisterForm() {
       <Field
         tone="dark"
         label="Confirmar senha"
+        passwordLabel="confirmação de senha"
         className={fieldStyle}
         name="confirmarSenha"
         type="password"
