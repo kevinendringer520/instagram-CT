@@ -32,7 +32,10 @@ export async function deletePost(id: string) {
 }
 
 export async function toggleLike(id: string) {
-  const response = await authedRequest(api => api.post<unknown>(`/posts/${id}/like`));
+  // A rota não recebe corpo. Evita o formulário implícito do Axios em POST.
+  const response = await authedRequest(api => api.post<unknown>(`/posts/${id}/like`, undefined, {
+    headers: { "Content-Type": false },
+  }));
   if (response.status !== 200) throw new Error("Curtida não confirmada.");
   return likeSchema.parse(response.data);
 }

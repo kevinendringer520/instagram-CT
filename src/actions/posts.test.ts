@@ -14,6 +14,23 @@ const id = "12345678-1234-4012-9012-123456789abc";
 describe("Alterações de publicação com serviço isolado", () => {
   beforeEach(() => vi.resetAllMocks());
 
+  it("alterna curtidas sem exigir que a publicação seja da própria conta", async () => {
+    const result = { liked: true, likesCount: 2 };
+    vi.mocked(posts.toggleLike).mockResolvedValueOnce(result);
+    expect(await likeAction(id)).toEqual({ status: "success", result });
+    expect(posts.toggleLike).toHaveBeenCalledWith(id);
+    expect(posts.listMyPosts).not.toHaveBeenCalled();
+  });
+
+  it.each([400, 403, 404, 500])("não confunde falha de curtida HTTP %i com edição", async status => {
+    vi.mocked(posts.toggleLike).mockRejectedValueOnce({ isAxiosError: true, response: { status } });
+    const state = await likeAction(id);
+    expect(state.status).toBe("error");
+    expect(state.message).toMatch(/curtida|não encontrada/);
+    expect(state.message).not.toMatch(/autor pode|descrição/);
+    expect(state.result).toBeUndefined();
+  });
+
   it("não envia IDs inválidos ao serviço", async () => {
     expect((await likeAction("local")).status).toBe("error");
     expect(posts.toggleLike).not.toHaveBeenCalled();

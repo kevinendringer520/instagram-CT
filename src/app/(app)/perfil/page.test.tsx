@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { KnownAuthorsProvider } from "@/components/social/known-authors";
+import { PostList } from "@/components/social/post-list";
 import ProfilePage from "./page";
 
 // Página, serviços e validação reais. Sessão e transporte simulados.
@@ -90,6 +92,33 @@ describe("Perfil autenticado", () => {
     expect(screen.queryByText("@membro_ct")).not.toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar seu nome de usuário.");
     expect(screen.getByText(post.description)).toBeInTheDocument();
+  });
+
+  it("abre o perfil e as publicações de outro autor pelo link do feed", async () => {
+    const id = "a1224567-2020-4040-8000-123456789013";
+    const outro = { ...post, userId: id, description: "Foto de outro autor" };
+    get.mockResolvedValue({ status: 200, data: { ...perfil, id, username: "ct+teste", posts: [outro] } });
+    const pagina = (params: Record<string, string>) =>
+      ProfilePage({ params: Promise.resolve({}), searchParams: Promise.resolve(params) });
+    const { rerender } = render(
+      <KnownAuthorsProvider>{await pagina({ usuario: "ct+teste" })}</KnownAuthorsProvider>,
+    );
+    rerender(<KnownAuthorsProvider><PostList posts={[outro]} feedAuthor={null} /></KnownAuthorsProvider>);
+    const link = screen.getByRole("link", { name: "Abrir perfil de @ct+teste" });
+    expect(link).toContainElement(screen.getByRole("img", { name: "Foto de ct+teste" }));
+    const destino = new URL(link.getAttribute("href")!, "https://example.org");
+    expect(destino.pathname).toBe("/perfil");
+    rerender(<KnownAuthorsProvider>{await pagina(Object.fromEntries(destino.searchParams))}</KnownAuthorsProvider>);
+    expect(get).toHaveBeenLastCalledWith("/users/ct%2Bteste");
+    expect(get).not.toHaveBeenCalledWith("/me");
+    expect(screen.getByRole("heading", { name: "@ct+teste" })).toBeVisible();
+    expect(screen.getByText("Foto de outro autor")).toBeVisible();
+  });
+
+  it("recusa o link se o username passou a identificar outra conta", async () => {
+    await renderPerfil({ usuario: usuario.username, autorId: post.id });
+    expect(screen.getByRole("alert")).toHaveTextContent("não corresponde mais ao autor");
+    expect(screen.queryByText("@membro_ct")).not.toBeInTheDocument();
   });
 
   it("abre a busca sem consultar a conta autenticada", async () => {

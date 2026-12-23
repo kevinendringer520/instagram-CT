@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { likeAction, changePostAction } from "@/actions/posts";
 import { PostList } from "./post-list";
 
@@ -14,17 +14,61 @@ const post = {
   description: "Foto de teste",
 };
 
-it("exibe somente a ação neutra no feed até a API informar a curtida", async () => {
+beforeEach(() => vi.resetAllMocks());
+
+it("bloqueia o segundo clique no coração durante o envio e permite repetir pelo teclado após rejeição", async () => {
   const user = userEvent.setup();
-  vi.mocked(likeAction).mockResolvedValueOnce({ status: "success", result: { liked: true, likesCount: 3 } });
+  let rejeitar!: (erro: Error) => void;
+  vi.mocked(likeAction)
+    .mockReturnValueOnce(new Promise((_, reject) => { rejeitar = reject; }))
+    .mockResolvedValueOnce({ status: "success", result: { liked: true, likesCount: 1 } });
   render(<PostList posts={[post]} />);
-  const button = screen.getByRole("button", { name: "Curtir ou descurtir" });
+  const curtir = screen.getByRole("button", { name: "Curtir" });
+  const coracao = curtir.querySelector("svg");
+  if (!coracao) throw new Error("Ícone de coração ausente");
+  await user.click(coracao);
+  expect(curtir).toBeDisabled();
+  await user.click(curtir);
+  expect(likeAction).toHaveBeenCalledTimes(1);
+
+  rejeitar(new Error("Falha de transporte simulada"));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/Não foi possível confirmar a curtida/);
+  const repetir = await screen.findByRole("button", { name: "Curtir" });
+  expect(repetir).toBeEnabled();
+  expect(repetir).not.toHaveAttribute("aria-pressed");
+  repetir.focus();
+  await user.keyboard("{Enter}");
+  expect(await screen.findByRole("button", { name: "Descurtir · 1", pressed: true })).toBeVisible();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(likeAction).toHaveBeenCalledTimes(2);
+  expect(likeAction).toHaveBeenLastCalledWith(post.id);
+});
+
+it("permite curtir e descurtir publicação de terceiro sem autor disponível e mantém a última confirmação em caso de erro", async () => {
+  const user = userEvent.setup();
+  const conta = { id: "00000000-0000-4000-8000-000000000003", name: "ana", avatarUrl: null };
+  vi.mocked(likeAction)
+    .mockResolvedValueOnce({ status: "success", result: { liked: true, likesCount: 3 } })
+    .mockResolvedValueOnce({ status: "error", message: "Falha ao descurtir." })
+    .mockResolvedValueOnce({ status: "success", result: { liked: false, likesCount: 2 } });
+  render(<PostList posts={[post]} feedAuthor={conta} />);
+  expect(screen.getByText("Autor indisponível")).toBeVisible();
+  const button = screen.getByRole("button", { name: "Curtir" });
   expect(button).not.toHaveAttribute("aria-pressed");
   expect(screen.getAllByRole("button")).toHaveLength(1);
   expect(screen.getAllByRole("img")).toHaveLength(1);
   await user.click(button);
-  expect(await screen.findByRole("button", { name: "Descurtir · 3", pressed: true })).toBeVisible();
+  const descurtir = await screen.findByRole("button", { name: "Descurtir · 3", pressed: true });
+  expect(descurtir).toBeVisible();
   expect(likeAction).toHaveBeenCalledWith(post.id);
+  await user.click(descurtir);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Falha ao descurtir.");
+  const repetir = screen.getByRole("button", { name: "Descurtir · 3", pressed: true });
+  expect(repetir).toBeEnabled();
+  await user.click(repetir);
+  expect(await screen.findByRole("button", { name: "Curtir · 2", pressed: false })).toBeVisible();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(vi.mocked(likeAction).mock.calls).toEqual([[post.id], [post.id], [post.id]]);
 });
 
 it("permite editar e cancelar a exclusão da própria publicação", async () => {

@@ -56,7 +56,9 @@ describe("Serviços de publicações", () => {
     const data = { liked: false, likesCount: 0 };
     api.post.mockResolvedValue({ status: 200, data });
     expect(await toggleLike(post.id)).toEqual(data);
-    expect(api.post).toHaveBeenCalledWith(`/posts/${post.id}/like`);
+    expect(api.post).toHaveBeenCalledWith(`/posts/${post.id}/like`, undefined, {
+      headers: { "Content-Type": false },
+    });
   });
 
   it("recusa uma lista inválida em vez de simular um feed vazio", async () => {

@@ -75,6 +75,14 @@ export async function likeAction(id: string): Promise<FormState & { result?: Lik
   try {
     return { status: "success", result: await posts.toggleLike(id) };
   } catch (error) {
-    return failure(error);
+    unstable_rethrow(error);
+    const status = getApiErrorStatus(error);
+    return {
+      status: "error",
+      message: status === 404 ? "Publicação não encontrada."
+        : status === 403 ? "O servidor não autorizou a curtida."
+        : status ? `Não foi possível confirmar a curtida (HTTP ${status}).`
+        : "Não foi possível confirmar se a curtida foi alterada.",
+    };
   }
 }
