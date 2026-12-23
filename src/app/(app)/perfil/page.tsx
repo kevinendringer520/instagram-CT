@@ -4,7 +4,6 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { getApiErrorStatus } from "@/lib/errors";
 import { PostList } from "@/components/social/post-list";
-import { RememberAuthor } from "@/components/social/known-authors";
 import { listMyPosts } from "@/services/post.service";
 import { UpdateNameForm, UpdatePhotoForm } from "@/components/profile/profile-forms";
 import { Avatar } from "@/components/ui/avatar";
@@ -24,7 +23,6 @@ async function renderProfile(username: string, authorId?: string | string[]) {
   }
   return (
       <>
-        <RememberAuthor author={{ id: user.id, name: user.name, avatarUrl: user.avatarUrl }} />
         <section className="my-6 flex flex-wrap items-center gap-3">
           <Avatar name={user.name} src={user.avatarUrl} size="md" />
           <h2 className="text-xl font-bold wrap-anywhere">@{user.name}</h2>

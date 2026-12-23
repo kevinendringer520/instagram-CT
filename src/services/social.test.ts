@@ -23,13 +23,31 @@ const foto = new File(["mock"], "mock.png", { type: "image/png" });
 beforeEach(() => vi.resetAllMocks());
 
 describe("Serviços de publicações", () => {
-  it.each([
-    ["/posts", listPosts],
-    ["/my-posts", listMyPosts],
-  ] as const)("extrai as publicações de %s mesmo sem descrição", async (path, list) => {
+  it("extrai as publicações de /my-posts mesmo sem descrição", async () => {
     api.get.mockResolvedValue({ status: 200, data: { posts: [post] } });
-    expect(await list()).toEqual([post]);
-    expect(api.get).toHaveBeenCalledWith(path);
+    expect(await listMyPosts()).toEqual([post]);
+    expect(api.get).toHaveBeenCalledWith("/my-posts");
+  });
+
+  it.each(["https://example.org/avatar.png", null])("preserva o autor do feed com avatar %s", async avatarUrl => {
+    const author = { username: " membro_ct ", avatarUrl };
+    api.get.mockResolvedValue({ status: 200, data: { posts: [{ ...post, author }] } });
+    expect(await listPosts()).toEqual([{ ...post, author: { username: "membro_ct", avatarUrl } }]);
+    expect(api.get).toHaveBeenCalledWith("/posts");
+  });
+
+  it("mantém o username quando a URL da foto é inválida", async () => {
+    const author = { username: "teste", avatarUrl: "ftp://example.org/avatar.png" };
+    api.get.mockResolvedValue({ status: 200, data: { posts: [{ ...post, author }] } });
+    expect(await listPosts()).toEqual([{ ...post, author: { username: "teste", avatarUrl: null } }]);
+  });
+
+  it.each([
+    post,
+    { ...post, author: { username: " ", avatarUrl: null } },
+  ])("mantém a publicação quando o autor está ausente ou inválido", async item => {
+    api.get.mockResolvedValue({ status: 200, data: { posts: [item] } });
+    expect(await listPosts()).toEqual([{ ...post, author: null }]);
   });
 
   it.each(["", "Saída de campo"])("envia a foto com descrição opcional '%s'", async (descricao) => {

@@ -22,7 +22,7 @@ O destino privado é `/feed`. As rotas e operações de correio foram retiradas 
 Configure `API_URL` somente no servidor com a raiz https://pp-instagram-ct-junior.onrender.com e consulte o [Swagger](https://pp-instagram-ct-junior.onrender.com/docs). As telas privadas usam os serviços Axios sem recorrer aos mocks em caso de falha.
 
 - Cadastro envia `username`, `email` e `password`. O frontend limita o usuário a 15 caracteres. A senha de cadastro exige seis caracteres e um caractere fora de A–Z, a–z e 0–9. Login exige e-mail e senha e depende de `access_token` com expiração JWT. Logout limpa o cookie local.
-- O Feed compara o `userId` de cada publicação com o ID de `GET /me` e dos perfis públicos consultados via `GET /users/{username}`. Os perfis visitados ficam em memória até recarregar ou sair da área privada. Para identificar os demais autores, falta uma consulta por ID ou a inclusão dos dados de autoria em `GET /posts`.
+- O Feed exibe `author.username` e `author.avatarUrl` de cada publicação de `GET /posts`. O ID de `GET /me` identifica o link para Meu Perfil. Ao abrir outro perfil, a página confere se o ID retornado por `GET /users/{username}` corresponde ao `userId` da publicação.
 - A contagem de curtidas aparece após a interação. Estado inicial de curtidas, recuperação, renovação de sessão, comentários, biografia e busca parcial aguardam contrato.
 - Foto de perfil e publicação usam o campo multipart `foto`. A descrição é opcional na criação real. O frontend limita PNG, JPEG e WebP a 5 MiB. O Next aceita 6 MB para acomodar o corpo completo da Server Action e verifica o conteúdo com Sharp. Confirmar o limite da API e da infraestrutura.
 

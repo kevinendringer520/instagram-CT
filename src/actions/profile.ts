@@ -30,6 +30,7 @@ export async function updateNameAction(
   }
 
   revalidatePath("/perfil");
+  revalidatePath("/feed");
   return { status: "success", message: "Nome atualizado!" };
 }
 
@@ -57,5 +58,6 @@ export async function updatePhotoAction(
   }
 
   revalidatePath("/perfil");
+  revalidatePath("/feed");
   return { status: "success", message: "Foto atualizada!" };
 }

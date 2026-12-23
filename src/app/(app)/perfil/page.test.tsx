@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { KnownAuthorsProvider } from "@/components/social/known-authors";
 import { PostList } from "@/components/social/post-list";
 import ProfilePage from "./page";
 
@@ -100,15 +99,16 @@ describe("Perfil autenticado", () => {
     get.mockResolvedValue({ status: 200, data: { ...perfil, id, username: "ct+teste", posts: [outro] } });
     const pagina = (params: Record<string, string>) =>
       ProfilePage({ params: Promise.resolve({}), searchParams: Promise.resolve(params) });
-    const { rerender } = render(
-      <KnownAuthorsProvider>{await pagina({ usuario: "ct+teste" })}</KnownAuthorsProvider>,
-    );
-    rerender(<KnownAuthorsProvider><PostList posts={[outro]} feedAuthor={null} /></KnownAuthorsProvider>);
+    const publicacao = { ...outro, author: { username: "ct+teste", avatarUrl: perfil.fotoDePerfilUrl } };
+    const { rerender } = render(<PostList posts={[publicacao]} currentUserId={usuario.id} />);
+    expect(get).not.toHaveBeenCalled();
     const link = screen.getByRole("link", { name: "Abrir perfil de @ct+teste" });
     expect(link).toContainElement(screen.getByRole("img", { name: "Foto de ct+teste" }));
     const destino = new URL(link.getAttribute("href")!, "https://example.org");
     expect(destino.pathname).toBe("/perfil");
-    rerender(<KnownAuthorsProvider>{await pagina(Object.fromEntries(destino.searchParams))}</KnownAuthorsProvider>);
+    expect(destino.searchParams.get("usuario")).toBe("ct+teste");
+    expect(destino.searchParams.get("autorId")).toBe(id);
+    rerender(await pagina(Object.fromEntries(destino.searchParams)));
     expect(get).toHaveBeenLastCalledWith("/users/ct%2Bteste");
     expect(get).not.toHaveBeenCalledWith("/me");
     expect(screen.getByRole("heading", { name: "@ct+teste" })).toBeVisible();

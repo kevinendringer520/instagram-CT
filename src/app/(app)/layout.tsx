@@ -1,5 +1,4 @@
 import { Sidebar } from "@/components/layout/sidebar";
-import { KnownAuthorsProvider } from "@/components/social/known-authors";
 import { getToken } from "@/lib/session";
 import { redirect } from "next/navigation";
 
@@ -11,9 +10,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <div className="min-h-screen">
       <Sidebar />
       <main className="p-4 sm:p-8 lg:ml-72">
-        <div className="mx-auto max-w-4xl rounded-3xl bg-white p-5 shadow-sm sm:p-8">
-          <KnownAuthorsProvider>{children}</KnownAuthorsProvider>
-        </div>
+        <div className="mx-auto max-w-4xl rounded-3xl bg-white p-5 shadow-sm sm:p-8">{children}</div>
       </main>
     </div>
   );

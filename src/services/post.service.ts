@@ -1,16 +1,21 @@
 import "server-only";
 import { z } from "zod";
-import { likeSchema, postsSchema } from "@/schemas/post";
+import { feedPostsSchema, likeSchema, postsSchema, type FeedPost } from "@/schemas/post";
 import { authedRequest, PHOTO_UPLOAD_TIMEOUT_MS } from "./http";
 
 async function list(path: "/posts" | "/my-posts") {
   const response = await authedRequest(api => api.get<unknown>(path));
   if (response.status !== 200) throw new Error("Listagem indisponível.");
-  return postsSchema.parse(response.data).posts;
+  return response.data;
 }
 
-export const listPosts = () => list("/posts");
-export const listMyPosts = () => list("/my-posts");
+export async function listPosts(): Promise<FeedPost[]> {
+  return feedPostsSchema.parse(await list("/posts")).posts;
+}
+
+export async function listMyPosts() {
+  return postsSchema.parse(await list("/my-posts")).posts;
+}
 
 export async function createPost(foto: File, descricao: string) {
   const body = new FormData();

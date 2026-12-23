@@ -51,7 +51,7 @@ it("permite curtir e descurtir publicação de terceiro sem autor disponível e 
     .mockResolvedValueOnce({ status: "success", result: { liked: true, likesCount: 3 } })
     .mockResolvedValueOnce({ status: "error", message: "Falha ao descurtir." })
     .mockResolvedValueOnce({ status: "success", result: { liked: false, likesCount: 2 } });
-  render(<PostList posts={[post]} feedAuthor={conta} />);
+  render(<PostList posts={[{ ...post, author: null }]} currentUserId={conta.id} />);
   expect(screen.getByText("Autor indisponível")).toBeVisible();
   const button = screen.getByRole("button", { name: "Curtir" });
   expect(button).not.toHaveAttribute("aria-pressed");

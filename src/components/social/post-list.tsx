@@ -10,10 +10,10 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormMessage } from "@/components/ui/form-message";
 import { initialFormState } from "@/lib/form-state";
-import type { Post } from "@/schemas/post";
-import { useKnownAuthors, type Author } from "./known-authors";
+import type { FeedPost, Post } from "@/schemas/post";
 
-function AuthorHeader({ author, isCurrent }: { author?: Author; isCurrent: boolean }) {
+function AuthorHeader({ post, isCurrent }: { post: FeedPost; isCurrent: boolean }) {
+  const { author } = post;
   if (!author) {
     return (
       <header className="flex items-center gap-3 text-slate-600">
@@ -22,13 +22,13 @@ function AuthorHeader({ author, isCurrent }: { author?: Author; isCurrent: boole
       </header>
     );
   }
-  const query = new URLSearchParams({ usuario: author.name, autorId: author.id });
+  const query = new URLSearchParams({ usuario: author.username, autorId: post.userId });
   return (
     <header>
-      <Link href={isCurrent ? "/perfil" : `/perfil?${query}`} prefetch={false} aria-label={`Abrir perfil de @${author.name}`}
+      <Link href={isCurrent ? "/perfil" : `/perfil?${query}`} prefetch={false} aria-label={`Abrir perfil de @${author.username}`}
         className="flex min-h-11 w-fit max-w-full items-center gap-3 rounded-lg font-bold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
-        <Avatar name={author.name} src={author.avatarUrl} />
-        <span className="min-w-0 wrap-anywhere">@{author.name}</span>
+        <Avatar name={author.username} src={author.avatarUrl} />
+        <span className="min-w-0 wrap-anywhere">@{author.username}</span>
       </Link>
     </header>
   );
@@ -99,20 +99,16 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "medium", timeStyle: "short", timeZone: "America/Sao_Paulo",
 });
 
-type PostListProps = { posts: Post[]; own?: boolean; feedAuthor?: Author | null };
+type PostListProps = { posts: (Post | FeedPost)[]; own?: boolean; currentUserId?: string | null };
 
-export function PostList({ posts, own = false, feedAuthor }: PostListProps) {
-  const authors = useKnownAuthors();
+export function PostList({ posts, own = false, currentUserId }: PostListProps) {
   if (!posts.length) return <p>Nenhuma publicação encontrada.</p>;
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       {posts.map(post => (
         <article key={post.id} className="grid min-w-0 gap-3 rounded-2xl border border-slate-200 p-3 wrap-anywhere sm:p-5">
-          {feedAuthor !== undefined && (
-            <AuthorHeader
-              author={feedAuthor?.id === post.userId ? feedAuthor : authors.get(post.userId)}
-              isCurrent={feedAuthor?.id === post.userId}
-            />
+          {"author" in post && (
+            <AuthorHeader post={post} isCurrent={currentUserId === post.userId} />
           )}
           <time dateTime={post.createdAt} className="text-sm text-slate-600">{dateFormat.format(new Date(post.createdAt))}</time>
           {/* URLs públicas do backend, sem proxy de imagens ou domínio presumido. */}
