@@ -10,9 +10,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Projeto Piloto — Rede social da CT
 
-O produto é uma rede social semelhante ao Instagram para a CT. O sistema de envio, recebimento e gerenciamento de e-mails é o ponto de partida da migração. Priorize os fluxos sociais nas decisões de produto.
+O Projeto Piloto é uma rede social da CT inspirada no Instagram, desenvolvida com Next.js 16 e TypeScript. A área privada usa a API para autenticar usuários, consultar e atualizar perfis, publicar fotos e curtir publicações. Priorize a navegação entre feed, autores e perfis.
 
-O escopo inclui login, cadastro, logout, navegação, perfis, feed, visualização de imagens e conteúdos, criação, edição e exclusão de publicações e duas funcionalidades adicionais úteis à comunidade. Confirme a escolha dessas duas funcionalidades antes de tratá-las como requisitos definidos.
+A rota pública `/demo` usa `src/mocks/social.ts` e estado em memória. As alterações desaparecem ao recarregar. Comentários, biografia e detalhes por hash pertencem à demonstração. Não use esses dados como fallback de falhas da API.
 
 ## Como conduzir a tarefa
 
@@ -23,13 +23,13 @@ Antes de criar qualquer tela ou funcionalidade, sempre investigue se ela já exi
 - **Implementação:** altere apenas o necessário para a tarefa autorizada. Justifique novas abstrações, dependências ou mudanças de padrão. Evite estruturas paralelas e refatorações alheias ao pedido.
 - **Revisão:** examine o diff e os critérios sem editar. Priorize problemas reproduzíveis por impacto. Sem base de comparação, registre a limitação antes de atribuir regressões.
 
-## Migração de e-mails para publicações
+## Fluxos da rede social
 
-1. Rastreie o fluxo antigo da página até tipos, schemas, actions, serviços, mappers e testes. Classifique o que é compartilhado, adaptável ou exclusivo de e-mail.
-2. Explique por que cada reaproveitamento atende ao novo uso. Por exemplo, a confirmação de exclusão pode servir à interface de posts. A regra de impedir exclusão de mensagem já lida pertence ao e-mail.
-3. Use nomes do domínio social nos novos fluxos. Adapte os consumidores em conjunto. Evite substituições globais, inclusive porque o e-mail ainda identifica usuários no login e cadastro.
-4. Remova legado apenas dentro do escopo autorizado, depois de verificar referências, substituições e impacto. Não preserve uma função só por existir, nem apague automaticamente rotas ou testes.
-5. Ao migrar a entrada para o feed, confira `DEFAULT_PRIVATE_ROUTE` em `src/lib/session-config.ts`, a raiz, o proxy, os links em `src/components/layout`, os redirecionamentos, as revalidações e os testes. Só aponte para destinos utilizáveis. Confira também os fluxos já migrados.
+1. **Acesso.** Confira `src/actions/auth.ts` e `src/services/auth.service.ts`. O cadastro envia `POST /user` e leva a `/login`. O login usa `POST /login` e leva a `DEFAULT_PRIVATE_ROUTE` (`/feed`). A raiz, o proxy e os links de navegação devem concordar com esse destino. A saída limpa a sessão local e volta ao login.
+2. **Perfis.** Em `/perfil`, combine `GET /me`, `GET /users/{username}` para a foto e `GET /my-posts`. Preserve a comparação dos IDs antes de usar o avatar. A busca em `/perfil?buscar=1` usa o nome exato em `usuario`. Ao abrir um autor pelo feed, confira `autorId`. Nome e foto usam respectivamente `PATCH /my-name` e `PATCH /user`.
+3. **Feed e criação.** `/feed` lista `GET /posts`. Reutilize `PostList` no feed e na grade dos perfis. Em `/feed?criar=1`, `CreatePost` envia uma foto com descrição opcional a `POST /post`. A demonstração exige legenda localmente.
+4. **Autoria.** Em Meu perfil, ofereça edição da descrição e exclusão com confirmação. `changePostAction` valida o UUID, o comando e a autoria por `listMyPosts` antes de `PATCH /post/{id}` ou `DELETE /post/{id}`. A edição exige descrição não vazia. Preserve a autorização no backend e a revalidação de `/feed` e `/perfil` após sucesso.
+5. **Curtidas.** Use os valores válidos de `liked` e `likesCount` quando presentes no feed. A ausência de dados não equivale a zero. `POST /posts/{id}/like` alterna o estado e retorna a confirmação. Nunca o chame para consultar o estado inicial. Bloqueie envios concorrentes e preserve a última confirmação em caso de falha.
 
 ## Arquitetura e interface
 
@@ -41,9 +41,9 @@ Antes de criar qualquer tela ou funcionalidade, sempre investigue se ela já exi
 
 ## API, sessão e segurança
 
-O backend ainda está indisponível para a equipe do frontend. O código atual mostra o que o cliente espera. Antes de integrar, confirme método, endpoint, autenticação, payload, resposta e erros por operação. Não invente contratos nem transfira exceções HTTP de e-mails para posts.
+Consulte o Swagger indicado no README e confronte cada operação com `src/services`, `src/schemas` e os testes. Registre divergências de método, rota, autenticação, corpo, resposta e erros. Diferencie a integração implementada no cliente da disponibilidade da API no ambiente e de uma execução real. Não invente campos ou operações.
 
-Avance com interfaces, validação local e testes usando dados sintéticos identificados como mocks. Não apresente simulações como persistência ou prova de integração real. Registre o que falta confirmar.
+Configure `API_URL` apenas no servidor. `createApi` usa Axios com timeout padrão de 10 s e Bearer nas chamadas autenticadas. Sem sessão ou diante de 401, `authedRequest` redireciona para `/logout`. Preserve redirecionamentos com `unstable_rethrow`.
 
 Mantenha o cookie HTTP-only em `src/lib/session.ts` e use `authedRequest` de `src/services/http.ts` nas chamadas protegidas. O `src/proxy.ts` faz uma verificação preliminar de expiração. Valide sessão e permissões no servidor e exija autorização efetiva no backend. Só o autor pode editar ou excluir uma publicação. Confirme a exclusão com o usuário.
 
@@ -51,9 +51,9 @@ Não solicite, leia ou divulgue arquivos `.env`, credenciais, tokens, senhas ou 
 
 ## Imagens
 
-Aceite PNG, JPEG e WebP até 5 MB. Preveja seleção e arraste, prévia, substituição, remoção e feedback de progresso. Valide presença conforme a operação, tamanho e tipo no cliente e no servidor. Confira o conteúdo real no servidor. Extraia o `File` do `FormData` diretamente, pois `formDataToObject` só preserva strings.
+Reutilize `ImagePicker` e `useLocalImage` em `src/components/social/image-picker.tsx` para seleção, arraste, prévia, troca, descarte e progresso de leitura. Aceite um arquivo PNG, JPEG ou WebP não vazio de até 5 MiB. Use `imageSchema` no cliente e `validatePhoto` no servidor. A validação lê `getAll("foto")`, verifica assinatura, formato, dimensões e decodificação com Sharp. `formDataToObject` só preserva strings.
 
-O perfil atual envia `linkPhoto` por URL em `src/services/user.service.ts`. Confirme o contrato binário antes de implementar upload real. Consulte o guia local de Server Actions e `next.config.ts`. O limite padrão de 1 MB para o corpo inteiro impede enviar 5 MB pela configuração atual. Avalie metadados, infraestrutura e segurança antes de propor ajustes.
+Envie o arquivo original no campo multipart `foto`. Os serviços de perfil e publicação usam timeout de 30 s. Em `next.config.ts`, `bodySizeLimit: "6mb"` cobre o corpo completo da Server Action. Preserve o limite individual e confira separadamente os limites da infraestrutura e da API.
 
 ## Agentes e fluxo recomendado
 

@@ -22,6 +22,24 @@ describe("Imagens locais", () => {
 describe("Formulários locais", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("destaca o arraste de arquivos e restaura a orientação ao sair ou soltar", async () => {
+    vi.stubGlobal("Image", class { async decode() {} });
+    render(<CreatePost demo={{ onCreate: vi.fn(), onCancel: vi.fn() }} />);
+    const input = screen.getByLabelText("Imagem da publicação");
+    const drag = { dataTransfer: { types: ["Files"], files: [file("image/png")] } };
+    fireEvent.dragEnter(input, { dataTransfer: { types: ["text/plain"] } });
+    expect(screen.queryByText("Solte a imagem aqui")).toBeNull();
+    fireEvent.dragEnter(input, drag);
+    expect(screen.getByText("Solte a imagem aqui")).toBeVisible();
+    fireEvent.dragLeave(input);
+    expect(screen.getByText("Selecione ou arraste uma imagem")).toBeVisible();
+    fireEvent.dragOver(input, drag);
+    expect(screen.getByText("Solte a imagem aqui")).toBeVisible();
+    fireEvent.drop(input, drag);
+    expect(screen.queryByText("Solte a imagem aqui")).toBeNull();
+    expect(await screen.findByAltText("Prévia da imagem")).toBeVisible();
+  });
+
   it("exige legenda e imagem e bloqueia uma troca inválida até descarte explícito", async () => {
     const user = userEvent.setup();
     const create = vi.fn();

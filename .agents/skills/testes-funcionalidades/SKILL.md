@@ -22,7 +22,7 @@ Use testes unitários para regras isoladas e integração local para verificar a
 - Siga `vitest.config.mts` e `tests/setup.ts`. Use Vitest com jsdom, React Testing Library, jest-dom e user-event. Coloque `*.test.ts` ou `*.test.tsx` ao lado do código em `src`. Agrupe com `describe` e escreva cenários em português com `it`.
 - Consulte `src/schemas/schemas.test.ts` e `src/services/mappers.test.ts` para regras e conversões. Em componentes, siga `src/components/ui/field.test.tsx`. Prefira consultas por papel ou rótulo, interações aguardadas e resultados visíveis. Evite atrasos fixos e dependência de classes CSS.
 - Em `src/actions/auth.test.ts`, observe `vi.mock` e `vi.hoisted`. Simule somente as fronteiras necessárias e identifique cada mock. Use dados sintéticos, sem credenciais ou dados pessoais reais. Isole o estado por caso, limpe chamadas e restaure relógios, spies e substituições globais quando usados.
-- Com o backend indisponível, mantenha a suíte local independente da rede. Registre quais camadas rodaram de verdade. Uma resposta simulada não comprova o comportamento da API.
+- Isole a API externa nos testes locais. `src/services/social.test.ts` simula o cliente. `src/actions/like.test.ts` e `src/services/upload.test.ts` usam servidores HTTP locais para conferir o transporte. Registre as camadas exercitadas e os limites da evidência.
 
 ## 4. Testar os fluxos aplicáveis
 
@@ -32,13 +32,15 @@ Confirme quais fluxos já existem. Trate cenários futuros como planejamento at�
 | --- | --- |
 | Login, cadastro e campos | E-mail inválido, confirmação divergente, mensagens por campo, omissão de senhas no estado e redirecionamento após sucesso. |
 | Autenticação e sessão | Visitante, expiração, acesso permitido e logout. Consulte `src/proxy.test.ts`. |
-| Feed e perfil | Carregamento, ausência de dados, exibição, erro e recuperação. Verifique se o perfil reflete alterações salvas. |
-| Criação de publicação | Bloqueio de envio duplicado, preservação de texto após falha e atualização após sucesso. |
+| Feed e perfil | Autor ausente, usuário atual, busca exata, divergência de `autorId`, foto ausente, lista vazia e falhas de leitura. Confira a revalidação após alterar nome e foto. |
+| Curtidas | Valores iniciais presentes, ausentes e zero. Nenhuma mutação na carga. Confira botão, duplo clique, envio concorrente, resposta de `likeAction` e última confirmação após erro. |
+| Demonstração | Confira `/demo` sem sessão, navegação por hash, comentários locais e descarte do estado ao desmontar. Preserve a separação entre mocks e área privada. |
+| Criação de publicação | Foto obrigatória, descrição opcional na API e legenda obrigatória na demo. Confira bloqueio de envio duplicado, preservação após falha e redirecionamento ao feed após sucesso na área privada. |
 | Edição e exclusão | Autor e visitante, cancelamento, confirmação de exclusão e falha sem remoção indevida. Diferencie controles visuais de autorização real. |
-| Imagens | PNG, JPEG e WebP, formato inválido, limite acordado de 5 MB e um byte acima, troca, remoção e descarte da prévia. Invocar a action diretamente não testa o limite HTTP. |
+| Imagens | PNG, JPEG e WebP, conteúdo inválido, 5 MiB e um byte acima, troca, remoção e descarte da prévia e transporte multipart com `foto`. Invocar a action diretamente não testa o limite HTTP. |
 | Responsividade | Com navegador disponível, confira menu, foco, cortes e rolagem em larguras de celular, tablet e desktop. Registre as dimensões. O jsdom não comprova o layout visual. |
 
-Consulte `integracao-formularios-api` e `upload-imagens` quando o fluxo envolver essas operações.
+Confira também `src/components/social/post-list.test.tsx`, `src/components/social/social-app.test.tsx` e `src/lib/validate-photo.test.ts`. Consulte `integracao-formularios-api` e `upload-imagens` quando o fluxo envolver essas operações.
 
 ## 5. Executar e analisar
 

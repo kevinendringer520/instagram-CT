@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type DragEvent } from "react";
+import { PiCloudArrowUpDuotone } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { imageSchema, imageTypes } from "@/schemas/image";
 
 type Selection = {
@@ -71,23 +73,45 @@ export function ImagePicker({ image, profile = false, missing = false }: {
   missing?: boolean;
 }) {
   const id = useId();
+  const [dragging, setDragging] = useState(false);
   const error = image.error ?? (missing && !image.value && !image.blocked ? "Selecione uma imagem." : null);
+
+  function handleDrag(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault();
+    if (!event.dataTransfer.types.includes("Files") || event.currentTarget.control?.matches(":disabled")) return;
+    setDragging(true);
+  }
+
   return (
     <div className="space-y-2 text-center">
       <label
-        className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-teal-700 bg-teal-50 p-4 text-[#00393b] hover:bg-teal-100 focus-within:outline-2"
-        onDragOver={(event) => event.preventDefault()}
+        className={cn(
+          "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 p-4 text-[#00393b] focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-teal-800 motion-safe:transition-colors [&>:not(input)]:pointer-events-none",
+          profile ? "min-h-44" : "min-h-56 sm:min-h-64",
+          dragging
+            ? "border-teal-700 bg-teal-100 ring-4 ring-teal-700/15"
+            : "border-dashed border-teal-700/40 bg-teal-50/60 hover:border-teal-700 hover:bg-teal-50",
+        )}
+        onDragEnter={handleDrag}
+        onDragOver={handleDrag}
+        onDragLeave={() => setDragging(false)}
         onDrop={(event) => {
           event.preventDefault();
-          if (event.currentTarget.querySelector("input:disabled")) return;
+          setDragging(false);
+          if (event.currentTarget.control?.matches(":disabled")) return;
           image.select(event.dataTransfer.files);
         }}
       >
-        {image.value && (
+        {image.value ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image.value} alt="Prévia da imagem" className={profile
-            ? "size-28 rounded-full object-cover"
-            : "max-h-72 rounded-xl object-contain"} />
+          <img src={image.value} alt="Prévia da imagem" draggable={false} className={cn(
+            profile ? "size-32 rounded-full object-cover" : "aspect-4/3 max-h-[45dvh] w-full rounded-xl bg-white object-contain",
+            dragging && "opacity-50",
+          )} />
+        ) : (
+          <span className="mb-2 rounded-full bg-white p-3 text-teal-800 shadow-sm">
+            <PiCloudArrowUpDuotone aria-hidden className="size-10" />
+          </span>
         )}
         <input
           className="sr-only"
@@ -95,14 +119,16 @@ export function ImagePicker({ image, profile = false, missing = false }: {
           accept={imageTypes.join(",")}
           aria-label={profile ? "Foto de perfil" : "Imagem da publicação"}
           aria-invalid={!!error}
-          aria-describedby={error ? id : undefined}
+          aria-describedby={error ? id : `${id}-formats`}
           onChange={({ currentTarget }) => {
             if (currentTarget.files) image.select(currentTarget.files);
             currentTarget.value = "";
           }}
         />
-        <strong>{image.value ? "Substituir imagem" : "Selecione ou arraste uma imagem"}</strong>
-        <span className="text-sm">PNG, JPEG ou WebP até 5 MB</span>
+        <strong aria-live="polite">
+          {dragging ? "Solte a imagem aqui" : image.value ? "Substituir imagem" : "Selecione ou arraste uma imagem"}
+        </strong>
+        <span id={`${id}-formats`} className="text-sm text-slate-600">PNG, JPEG ou WebP até 5 MB</span>
       </label>
       {image.progress !== undefined && <p role="status">Lendo imagem… {image.progress}%</p>}
       {error && <p id={id} role="alert" className="text-danger">{error}</p>}

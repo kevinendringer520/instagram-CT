@@ -11,7 +11,9 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { FormMessage } from "@/components/ui/form-message";
 import { Username } from "@/components/ui/username";
 import { initialFormState } from "@/lib/form-state";
+import { cn } from "@/lib/cn";
 import type { FeedPost, Post } from "@/schemas/post";
+import { Caption } from "./caption";
 
 function AuthorHeader({ post, isCurrent }: { post: FeedPost; isCurrent: boolean }) {
   const { author } = post;
@@ -35,10 +37,12 @@ function AuthorHeader({ post, isCurrent }: { post: FeedPost; isCurrent: boolean 
   );
 }
 
-function PostControls({ post, own, like, liking, onToggleLike }: {
+function PostControls({ post, own, like, liked, count, liking, onToggleLike }: {
   post: Post;
   own: boolean;
   like: Awaited<ReturnType<typeof likeAction>> | null;
+  liked?: boolean;
+  count?: number;
   liking: boolean;
   onToggleLike: () => void;
 }) {
@@ -48,18 +52,17 @@ function PostControls({ post, own, like, liking, onToggleLike }: {
     if (result.status === "success") setMode(null);
     return result;
   }, initialFormState);
-  const result = like?.result;
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Button type="button" variant="ghost" onClick={onToggleLike} disabled={liking || saving}
-          aria-busy={liking} aria-pressed={result?.liked}>
-          {result?.liked
-            ? <PiHeartFill key="liked" aria-hidden="true" className="heart-pop text-rose-600" />
+          aria-busy={liking} aria-pressed={liked}>
+          {liked
+            ? <PiHeartFill key="liked" aria-hidden="true" className={cn("text-rose-600", like?.result && "heart-pop")} />
             : <PiHeart key="unliked" aria-hidden="true" className={liking ? "" : "heart-ready"} />}
-          {liking ? "Aguarde…" : result?.liked ? "Descurtir" : "Curtir"}
-          {!liking && result && ` · ${result.likesCount}`}
+          {liking ? "Aguarde…" : liked ? "Descurtir" : "Curtir"}
+          {!liking && count !== undefined && ` · ${count}`}
         </Button>
         {own && !mode && <>
           <Button variant="ghost" disabled={liking} onClick={() => setMode("edit")}>Editar</Button>
@@ -98,9 +101,12 @@ function PostCard({ post, own, currentUserId }: {
   const [liking, startLike] = useTransition();
   const pendingRef = useRef(false);
   const result = like?.result;
+  const initial = "author" in post ? post : undefined;
+  const liked = result?.liked ?? initial?.liked;
+  const count = result?.likesCount ?? initial?.likesCount;
 
   function toggleLike(fromImage = false) {
-    if (pendingRef.current || liking || (fromImage && result?.liked)) return;
+    if (pendingRef.current || liking || (fromImage && liked)) return;
     pendingRef.current = true;
     startLike(async () => {
       try {
@@ -116,7 +122,7 @@ function PostCard({ post, own, currentUserId }: {
   }
 
   return (
-    <article className="post-card grid min-w-0 gap-3 rounded-2xl border border-slate-200 p-3 wrap-anywhere sm:p-5">
+    <article className="post-card grid min-w-0 content-start gap-3 rounded-2xl border border-slate-200 p-3 wrap-anywhere sm:p-5">
       {"author" in post && (
         <AuthorHeader post={post} isCurrent={currentUserId === post.userId} />
       )}
@@ -128,8 +134,9 @@ function PostCard({ post, own, currentUserId }: {
           title="Clique duas vezes para curtir"
           className="post-photo max-h-[75dvh] w-full cursor-pointer rounded-xl object-contain" />
       </div>
-      {post.description && <p className="whitespace-pre-wrap">{post.description}</p>}
-      <PostControls post={post} own={own} like={like} liking={liking} onToggleLike={() => toggleLike()} />
+      {post.description && <p className="whitespace-pre-wrap text-pretty"><Caption text={post.description} /></p>}
+      <PostControls post={post} own={own} like={like} liked={liked} count={count}
+        liking={liking} onToggleLike={() => toggleLike()} />
     </article>
   );
 }
@@ -138,12 +145,12 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "medium", timeStyle: "short", timeZone: "America/Sao_Paulo",
 });
 
-type PostListProps = { posts: (Post | FeedPost)[]; own?: boolean; currentUserId?: string | null };
+type PostListProps = { posts: (Post | FeedPost)[]; own?: boolean; currentUserId?: string | null; grid?: boolean };
 
-export function PostList({ posts, own = false, currentUserId }: PostListProps) {
+export function PostList({ posts, own = false, currentUserId, grid = false }: PostListProps) {
   if (!posts.length) return <p>Nenhuma publicação encontrada.</p>;
   return (
-    <div className="mx-auto grid max-w-2xl gap-6">
+    <div className={cn("mx-auto grid", grid ? "gap-4 md:grid-cols-2" : "max-w-2xl gap-6")}>
       {posts.map(post => <PostCard key={post.id} post={post} own={own} currentUserId={currentUserId} />)}
     </div>
   );

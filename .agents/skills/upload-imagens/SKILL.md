@@ -5,60 +5,40 @@ description: Use para planejar, implementar, corrigir ou testar upload de imagen
 
 # Upload de imagens no Projeto Piloto
 
-## 1. Confirme o contrato antes de escolher o transporte
+## 1. Confira o contrato por operação
 
-Consulte o AGENTS.md aplicável e rastreie a tela até o serviço. Verifique se o cenário abaixo ainda vale.
+Os serviços privados usam `authedRequest` e multipart com um arquivo original em `foto`.
 
-- **Requisito do README.md** — seleção e arraste, PNG, JPEG ou WebP, até 5 MB, prévia e feedback de progresso.
-- **Comportamento observado no frontend** — em `src/components/profile/profile-forms.tsx`, o perfil recebe uma URL. Em `src/schemas/profile.ts`, `updatePhotoSchema` exige HTTP(S). Em `src/actions/profile.ts`, `updatePhotoAction` chama `src/services/user.service.ts`, que envia `PATCH /my-image` com o objeto `{ linkPhoto }`. O DTO de `GET /me` em `src/types/user.ts` prevê `fotoDePerfil: string | null`, convertido em `avatarUrl` por `src/services/mappers.ts`.
-- **Pendente de confirmação pelo backend** — não foi localizado contrato de arquivo para perfil ou publicação. O fluxo de URL não comprova suporte a multipart. Confirme por operação o método, caminho, autenticação, autorização, codificação, nomes e cardinalidade dos campos, obrigatoriedade, limite exato em bytes, resposta e erros. Verifique se o arquivo vai junto com os dados ou se há uma etapa prévia que retorna URL ou identificador. Confirme o comportamento de substituição, remoção e falha parcial.
+- **Perfil.** `UpdatePhotoForm` em `src/components/profile/profile-forms.tsx` chama `updatePhotoAction`. Em `src/services/user.service.ts`, `updatePhoto` envia `PATCH /user` e espera 204. Para exibir a foto, `toUser` converte `fotoDePerfilUrl` do perfil em `avatarUrl`.
+- **Publicação.** `CreatePost` em `src/components/social/social-forms.tsx` chama `publishAction`. Em `src/services/post.service.ts`, `createPost` envia `POST /post`, adiciona `descricao` quando preenchida e espera 201 com `id` UUID. A edição altera somente a descrição.
+- **Demonstração.** Em `/demo`, a prévia fica na memória do navegador. A criação local exige legenda. Não envie a URL de dados à API.
 
-Sem essas definições, documente as lacunas e limite o trabalho às partes independentes e aos mocks. Não invente rotas, campos, serviços de hospedagem ou conversões para base64. Uma URL de prévia local nunca é um link persistente.
+## 2. Diferencie os limites do arquivo e da requisição
 
-## 2. Verifique o limite antes da Server Action
-
-Leia os guias locais em `node_modules/next/dist/docs/01-app/`, especialmente `02-guides/forms.md` e `03-api-reference/05-config/01-next-config-js/serverActions.md`. No Next.js 16.4.6 investigado, `next.config.ts` não redefine o padrão de **1 MB por corpo de requisição**. Uma imagem de 5 MB pode ser rejeitada antes da execução da action. O Zod da action não captura essa rejeição.
-
-Em uma implementação autorizada, avalie `experimental.serverActions.bodySizeLimit` em `next.config.ts`. Calcule o menor teto que comporte a soma dos arquivos permitidos, textos, metadados e delimitadores multipart. Para uma única imagem e textos limitados, `'6mb'` é um candidato a testar, não uma configuração existente. Mantenha o limite individual de 5 MB. Verifique também proxy, hospedagem, API, memória, concorrência e risco de abuso, pois o ajuste afeta outras actions. Teste a rejeição no transporte e apresente falha recuperável na tela. Não desative limites nem altere a arquitetura para contorná-los.
+Consulte `next.config.ts` e os guias em `node_modules/next/dist/docs/01-app/`, especialmente `02-guides/forms.md` e `03-api-reference/05-config/01-next-config-js/serverActions.md`. A configuração `experimental.serverActions.bodySizeLimit` é `"6mb"` para todo o corpo, incluindo textos e delimitadores. Uma rejeição anterior à action não passa pelo Zod. Verifique separadamente os limites da API e da infraestrutura.
 
 ## 3. Valide a seleção e o conteúdo
 
-No Client Component, use um input de arquivo com `accept="image/png,image/jpeg,image/webp"` e seleção acessível por teclado. Encaminhe tanto `input.files` quanto `dataTransfer.files` à mesma rotina. Confira quantidade, presença e tamanho antes de criar a prévia. Rejeite arquivos extras se o fluxo admitir apenas um.
+Reutilize `ImagePicker`, `useLocalImage` e `src/schemas/image.ts`. Seleção e arraste passam pela mesma validação. `imageSchema` exige um `File` de 1 a 5.242.880 bytes (5 MiB) em PNG, JPEG ou WebP.
 
-Em `src/schemas/`, compartilhe entre cliente e servidor um schema sem dependências de servidor. Exemplo de validação de metadados com Zod 4, em que `limiteEmBytes` representa os 5 MB acordados:
-
-```ts
-z.file({ error: "Selecione uma imagem." })
-  .min(1, { error: "O arquivo está vazio." })
-  .max(limiteEmBytes, { error: "A imagem deve ter no máximo 5 MB." })
-  .mime(["image/png", "image/jpeg", "image/webp"], {
-    error: "Escolha uma imagem PNG, JPEG ou WebP.",
-  })
-```
-
-Confirme se o contrato usa 5.000.000 ou 5.242.880 bytes. Use a mesma constante nos dois lados. Trate entrada ausente ou o marcador vazio do navegador conforme a obrigatoriedade. Diferencie manter a foto atual, retirar a seleção e excluir uma foto persistida.
-
-Execute `safeParse` na seleção e novamente no servidor. Extensão, `accept` e `File.type` são insuficientes. Após limitar o tamanho, confira no servidor a assinatura dos bytes e valide a decodificação com ferramenta confiável e compatível com o runtime. Restrinja dimensões e quantidade de pixels antes da decodificação completa. Rejeite arquivos disfarçados, corrompidos ou incompatíveis com o tipo declarado. Use “A imagem é inválida ou está corrompida.” Não confie no nome original como caminho de armazenamento.
+No servidor, `src/lib/validate-photo.ts` usa `getAll("foto")` e exige exatamente um arquivo. Além do schema, verifica assinatura, formato detectado, dimensões e leitura dos pixels com Sharp. Preserve os limites defensivos de 25 milhões de pixels e 16.384 pixels por lado. O arquivo validado é enviado sem recodificação.
 
 ## 4. Sincronize prévia e arquivo enviado
 
-Mantenha o `File` válido como fonte da prévia e do envio. Em um efeito dependente do arquivo, crie `const url = URL.createObjectURL(arquivo)`, use a URL na imagem e retorne `() => URL.revokeObjectURL(url)`. Limpe a prévia quando não houver arquivo. O descarte do efeito deve liberar a URL anterior na substituição, remoção, limpeza após sucesso e desmontagem.
+O hook mantém o `File` e usa `FileReader.readAsDataURL` e `Image.decode()` para a prévia. Aborte a leitura anterior na troca, no descarte e na desmontagem. Ignore resultados antigos. A porcentagem mede a leitura local. Preserve o foco, o destaque ao arrastar e mensagens de erro acessíveis.
 
-Ofereça controles `type="button"` para trocar ou remover. Ao remover, limpe o estado e o valor do input para permitir nova seleção do mesmo arquivo. Em troca inválida, mantenha prévia e envio coerentes e mostre o erro. Nunca envie silenciosamente um arquivo anterior após uma troca rejeitada.
+Uma troca inválida mantém a seleção anterior bloqueada até a correção ou o descarte explícito. Remover a seleção local não exclui uma foto persistida. Confira a nova seleção do mesmo arquivo.
 
 ## 5. Preserve o File até o serviço
 
-1. Siga `useActionState`, `initialFormState` e `<form action={formAction}>` como em `src/components/emails/send-email-form.tsx`. Um input nomeado participa do FormData nativo. Se o arquivo vier do arraste ou do estado React, sincronize-o com o envio. Em uma action intermediária do formulário no cliente, use `formData.set(chaveDoFormulario, arquivo)` para um único arquivo e encaminhe o FormData à Server Action. Remova entradas obsoletas com `delete`. Evite duplicar o arquivo já incluído pelo input.
-2. Em `src/actions/`, use `"use server"`, receba estado anterior e FormData, confira autorização e extraia o arquivo com `formData.get(chaveDoFormulario)`. Use `getAll` para conferir cardinalidade. Rejeite strings no lugar de File. Leia textos pelas chaves esperadas. **Não passe arquivos por `formDataToObject`** de `src/lib/form-state.ts`, que mantém apenas strings. Valide textos e arquivo antes de chamar o serviço.
-3. No serviço `server-only` de `src/services/`, receba o File validado. Para operações protegidas use `authedRequest` de `src/services/http.ts`, que obtém a sessão e usa o Axios de `src/lib/api.ts`. Confira a permissão sobre o recurso no servidor. Preserve o redirecionamento padrão para `/logout` sem sessão ou em 401. Nunca devolva credenciais, cookies, cabeçalhos ou erros Axios completos ao cliente.
-4. **Somente se multipart estiver confirmado**, construa um novo `FormData` no serviço. Use `corpo.append(chaveConfirmadaPelaApi, arquivo)` e adicione apenas os textos previstos. Passe o corpo à instância Axios com método e rota confirmados. Deixe o adaptador gerar Content-Type e boundary. Não encaminhe o FormData inteiro da action nem serialize o File como JSON. Para outro formato confirmado, siga o contrato específico. Verifique o timeout atual de 10 segundos em condições realistas.
-5. No `catch`, chame `unstable_rethrow(error)` antes de tratar falhas. Use `getApiErrorStatus` e `getApiErrorMessage` de `src/lib/errors.ts` quando a mensagem for segura. Diferencie falha de rede, tempo esgotado, corpo grande demais e formato recusado. Associe erros ao campo apenas quando houver evidência. Se o resultado for incerto, evite repetir automaticamente uma publicação.
+1. Nos formulários privados, use `useActionState` e `data.set("foto", image.file)` com a seleção válida. `formDataToObject` só preserva strings.
+2. Em `src/actions/profile.ts` e `src/actions/posts.ts`, confira a sessão e use `validatePhoto` antes de chamar o serviço. Trate a mensagem de validação e mantenha o arquivo fora de `FormState`.
+3. No serviço, monte outro `FormData` só com os campos da operação. Deixe o Axios gerar o cabeçalho multipart e o delimitador. Use `PHOTO_UPLOAD_TIMEOUT_MS` (30 s) de `src/services/http.ts`.
+4. Preserve redirecionamentos com `unstable_rethrow`. Consulte `getPhotoUploadError` para timeout, ausência de resposta, 415 e falhas 5xx. Confira também o tratamento de 413 em cada action.
 
 ## 6. Mostre o resultado sem perder o formulário
 
-Use `FormState` com `fieldErrors`, `message` e `values` apenas para textos seguros. Passe só esses textos a `validationErrorState`. Exiba erros próximos ao input e o resumo em `FormMessage`. Preserve os textos com estado controlado ou valores restaurados. Não devolva File no estado da action nem tente preencher o input por caminho. Se perder a seleção, peça nova escolha.
-
-Use `SubmitButton` dentro do formulário com `pendingLabel` e `useFormStatus`. Bloqueie novo envio e alterações conflitantes enquanto estiver pendente. Mostre progresso indeterminado quando não houver medição real. O progresso do Axios no servidor cobre apenas o trecho até a API e não chega automaticamente ao navegador. Após confirmação, informe sucesso, limpe a seleção temporária e revalide apenas as telas afetadas. Use `resetKey` se o formulário inteiro precisar ser limpo.
+Use `FormMessage`, `SubmitButton` e o estado pendente para bloquear reenvios. Preserve valores seguros em caso de falha. Quando o resultado for incerto, oriente a conferir o perfil antes de reenviar. Após sucesso, as actions revalidam `/perfil` e `/feed`. O formulário de foto limpa a seleção e a publicação redireciona ao feed.
 
 ## 7. Teste sem uploads reais
 
@@ -67,14 +47,14 @@ Use Vitest e Testing Library. Consulte `src/schemas/schemas.test.ts` e `src/acti
 | Cenário | Verificação |
 | --- | --- |
 | PNG, JPEG e WebP válidos | Aceitar seleção e arraste. Preservar bytes e textos até o serviço. |
-| Exatamente 5 MB e um byte acima | Aceitar o limite acordado e rejeitar o excesso no cliente e no servidor, sem chamar a API. |
+| Exatamente 5 MiB e um byte acima | Aceitar o limite acordado e rejeitar o excesso no cliente e no servidor, sem chamar a API. |
 | Formato proibido, MIME falsificado, arquivo vazio ou corrompido | Exibir erro em português e impedir o envio ao backend mesmo sem validação do navegador. |
-| Ausência obrigatória ou opcional | Exigir seleção quando necessária e preservar a foto existente quando aplicável. |
+| Arquivo ausente ou repetido | Exigir exatamente uma foto para publicar ou atualizar a foto de perfil. |
 | Rede indisponível, timeout ou rejeição da API | Mostrar falha, manter textos e reabilitar envio sem repetir a operação. |
 | Sessão ausente | Verificar redirecionamento sem requisição protegida. |
 | Sucesso e clique duplo | Conferir uma chamada, corpo conforme contrato, botão pendente, feedback e atualização da tela. |
-| Troca, remoção e desmontagem | Conferir revogação das URLs, nova seleção do mesmo arquivo e ausência de arquivo obsoleto no FormData. |
-| Transporte local com backend simulado | Verificar corpo completo perto do limite e rejeição acima dele. Invocar a action diretamente não testa o teto HTTP do Next.js. |
+| Troca, remoção e desmontagem | Conferir interrupção da leitura, nova seleção do mesmo arquivo e ausência de arquivo obsoleto no FormData. |
+| Transporte local com backend simulado | Em `src/services/upload.test.ts`, confira o multipart com arquivo de 5 MiB e a rejeição do excesso antes do envio. Esse teste não mede o teto HTTP do Next.js. |
 
 ## Referências
 

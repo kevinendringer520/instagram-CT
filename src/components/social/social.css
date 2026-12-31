@@ -58,7 +58,7 @@
   article button {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.625rem;
     min-width: 44px;
     min-height: 44px;
     font-weight: 750;
@@ -84,12 +84,17 @@
 #social-content input:not([type=file]) { min-width: 0; min-height: 44px; }
 #social-content textarea { min-width: 0; min-height: clamp(6rem, 18dvh, 12rem); resize: none; }
 
+.social-body-wide {
+  grid-template-columns: 210px minmax(0, 1fr);
+}
+
 @media (max-width: 1023px) {
   .social-body {
     grid-template-columns: 180px minmax(0, 630px);
     justify-content: center;
     aside { display: none; }
   }
+  .social-body-wide { grid-template-columns: 180px minmax(0, 1fr); }
 }
 
 @media (max-width: 760px), (max-height: 500px) {

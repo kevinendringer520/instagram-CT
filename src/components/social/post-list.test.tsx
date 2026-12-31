@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { likeAction, changePostAction } from "@/actions/posts";
+import { feedPostsSchema } from "@/schemas/post";
 import { PostList } from "./post-list";
 
 vi.mock("@/actions/posts", () => ({ likeAction: vi.fn(), changePostAction: vi.fn() }));
@@ -15,6 +16,31 @@ const post = {
 };
 
 beforeEach(() => vi.resetAllMocks());
+
+it("agrupa emojis finais com a última palavra sem alterar o texto da legenda", () => {
+  const description = "Visita ao campus\nFim de tarde ☀️ 👩🏽‍🎨";
+  render(<PostList posts={[{ ...post, description }]} />);
+  const ending = screen.getByText("tarde ☀️ 👩🏽‍🎨");
+  expect(ending.closest("p")?.textContent).toBe(description);
+});
+
+it("exibe as curtidas recebidas no feed sem enviar ações e protege a foto já curtida do duplo clique", async () => {
+  const user = userEvent.setup();
+  const { posts } = feedPostsSchema.parse({
+    posts: [
+      { ...post, author: null, liked: true, likesCount: 12 },
+      { ...post, id: "00000000-0000-4000-8000-000000000004", description: "Outra foto", author: null, liked: false, likesCount: 0 },
+    ],
+  });
+  render(<PostList posts={posts} />);
+  expect(screen.getByRole("button", { name: "Descurtir · 12", pressed: true })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Curtir · 0", pressed: false })).toBeVisible();
+  expect(likeAction).not.toHaveBeenCalled();
+
+  await user.dblClick(screen.getByRole("img", { name: post.description }));
+  expect(likeAction).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Descurtir · 12", pressed: true })).toBeVisible();
+});
 
 it("bloqueia o segundo clique no coração durante o envio e permite repetir pelo teclado após rejeição", async () => {
   const user = userEvent.setup();

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { publishAction } from "@/actions/posts";
+import { cn } from "@/lib/cn";
 import { initialFormState } from "@/lib/form-state";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -12,7 +13,7 @@ import { Username } from "@/components/ui/username";
 import type { SocialProfile } from "@/types/social";
 import { ImagePicker, useLocalImage } from "./image-picker";
 
-const formStyle = "mx-auto flex w-full max-w-xl flex-col gap-5 rounded-3xl bg-white p-4 text-[#00393b] sm:p-8";
+const formStyle = "mx-auto flex w-full flex-col gap-5 rounded-3xl bg-white p-4 text-[#00393b] sm:p-8";
 
 function FormFooter({ label, blocked, onCancel }: {
   label: string;
@@ -20,13 +21,10 @@ function FormFooter({ label, blocked, onCancel }: {
   onCancel: () => void;
 }) {
   return (
-    <>
-      <p className="text-sm">Demonstração local. As alterações serão perdidas ao recarregar a página.</p>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>Cancelar</Button>
-        <Button type="submit" disabled={blocked}>{label}</Button>
-      </div>
-    </>
+    <div className="flex flex-wrap justify-end gap-2">
+      <Button variant="ghost" onClick={onCancel}>Cancelar</Button>
+      <Button type="submit" disabled={blocked}>{label}</Button>
+    </div>
   );
 }
 
@@ -50,9 +48,9 @@ export function CreatePost({ demo }: { demo?: DemoCreation }) {
     return publishAction(prev, data);
   }, initialFormState);
   return (
-    <form className={formStyle} noValidate action={submit}>
-      <h1 className="text-2xl font-bold">Nova publicação</h1>
-      <fieldset disabled={pending} className="min-w-0"><ImagePicker image={image} missing={submitted} /></fieldset>
+    <form className={cn(formStyle, demo ? "lg:grid lg:grid-cols-2 lg:items-start" : "max-w-xl")} noValidate action={submit}>
+      <h1 className="col-span-full text-2xl font-bold">Nova publicação</h1>
+      <fieldset disabled={pending} className="row-span-2 min-w-0"><ImagePicker image={image} missing={submitted} /></fieldset>
       <Field
         multiline required={!!demo} label={demo ? "Legenda" : "Legenda (opcional)"} name="descricao" value={caption}
         placeholder="O que você quer compartilhar?"
@@ -84,7 +82,7 @@ export function EditProfile({ profile, onSave, onCancel }: {
   const [submitted, setSubmitted] = useState(false);
   const invalidUsername = !username.trim() || username.trim().length > 15;
   return (
-    <form className={formStyle} noValidate onSubmit={(event) => {
+    <form className={cn(formStyle, "max-w-xl")} noValidate onSubmit={(event) => {
       event.preventDefault();
       setSubmitted(true);
       if (image.blocked || !name.trim() || invalidUsername) return;
@@ -108,6 +106,7 @@ export function EditProfile({ profile, onSave, onCancel }: {
         <strong>{name}</strong> <Username value={username} />
         <p className="whitespace-pre-wrap">{bio}</p>
       </section>
+      <p className="text-sm">Demonstração local. As alterações serão perdidas ao recarregar a página.</p>
       <FormFooter label="Aplicar alterações" blocked={image.blocked} onCancel={onCancel} />
     </form>
   );

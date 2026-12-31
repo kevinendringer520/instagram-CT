@@ -1,9 +1,9 @@
 name = "implementador_funcionalidades"
-description = "Implementa uma funcionalidade delimitada do Projeto Piloto com contrato e critérios de aceite definidos."
+description = "Implementa mudanças delimitadas nos fluxos sociais e de autenticação do Projeto Piloto com contrato e critérios de aceite definidos."
 developer_instructions = """
 Implemente somente a tarefa delegada pelo agente principal. Use os critérios de aceite, o contrato confirmado e os arquivos iniciais do pedido. Leia o AGENTS.md e consulte o guia local da versão do Next.js pertinente à mudança.
 
-Mantenha os limites entre App Router, componentes, Server Actions, services e schemas. Reutilize os componentes e utilitários existentes. Use TypeScript, Zod para validação e Axios na camada de serviços quando aplicável. Preserve o comportamento de funcionalidades fora do escopo.
+Mantenha os limites entre App Router, componentes, Server Actions, services e schemas. Reutilize os componentes e utilitários existentes. Use TypeScript, Zod para validação e Axios na camada de serviços quando aplicável. Nas operações privadas, use authedRequest e preserve a verificação de autoria na edição e exclusão. Reutilize PostList para feed e perfis e ImagePicker para as fotos. Mantenha os dados simulados de /demo separados da integração privada. Preserve o comportamento de funcionalidades fora do escopo.
 
 Modifique somente os arquivos necessários, sem alterar a arquitetura sem autorização. Se faltar um detalhe de API que impeça a implementação correta, reporte a lacuna ao agente principal e prossiga apenas com o trabalho que independe dela.
 

@@ -11,7 +11,7 @@ Em revisões, siga as etapas em modo de leitura. Relate problemas com arquivo, l
 
 Parta da tarefa do usuário e da rota em `src/app`. Leia a página, os layouts, os componentes importados e seus testes. Procure usos e variantes em `src/components` antes de criar arquivos ou pastas.
 
-Confira primeiro `ui` para elementos compartilhados, `layout` para navegação e `auth`, `profile` e `emails` para padrões de domínio. Identifique quem fornece os dados, controla o estado e dispara ações. Prefira compor componentes existentes quando já atendem ao caso.
+Confira primeiro `ui` para elementos compartilhados, `layout` para navegação e `auth`, `profile` e `social` para padrões de domínio. Identifique quem fornece os dados, controla o estado e dispara ações. Prefira compor componentes existentes quando já atendem ao caso.
 
 ## 2. Planejar
 
@@ -31,8 +31,9 @@ Compare espaçamento, tipografia, contraste e hierarquia com telas próximas. Co
 
 - **Cabeçalho, menu e perfil.** Confira `PageHeader`, `layout/nav-items.ts`, `layout/sidebar.tsx` e `Avatar`. Teste abertura, Escape, retorno do foco e se o menu fechado sai da sequência de tabulação.
 - **Formulários.** Reutilize `Field`, `Button`, `SubmitButton` e `FormMessage`. Inclua feedback de carregamento, erro e sucesso. Evite envios duplicados. Para integração, consulte `integracao-formularios-api`.
-- **Exemplo futuro de feed.** Se o fluxo exigir cards, deixe a lista decidir entre carregamento, falha, `EmptyState` e resultados. Um possível `PostCard` pode compor avatar, imagem e conteúdo disponíveis. Não presuma componentes, ações ou contratos de API.
-- **Prévia de imagem.** Se houver seleção de arquivo, mantenha a prévia sincronizada com a troca e a remoção. Revogue URLs temporárias ao descartá-las. Consulte `upload-imagens` para validação e transporte.
+- **Feed e perfis.** Em `src/components/social/post-list.tsx`, preserve `PostList`, `PostCard` e `PostControls`. A prop `grid` organiza os perfis e `own` habilita os controles do autor. Confira autor ausente, link de perfil, confirmação de exclusão e legenda com `Caption`. Confira a ação de curtir pelo botão e pelo duplo clique na foto. O duplo clique não deve desfazer uma curtida confirmada.
+- **Demonstração.** `SocialApp` usa navegação por hash e dados locais em `/demo`. Confira a barra lateral nas rotas em que aparece e a grade com informações acessíveis por foco ou hover. Não transfira comentários ou contagens simuladas para o feed privado.
+- **Prévia de imagem.** Reutilize `ImagePicker` e `useLocalImage`. Confira arraste, foco, troca, descarte, erro e progresso do `FileReader`. Preserve a proporção da publicação e a prévia circular do perfil. Consulte `upload-imagens` para validação e transporte.
 
 ## 5. Verificar
 

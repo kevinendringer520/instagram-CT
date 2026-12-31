@@ -29,7 +29,7 @@ async function renderProfile(username: string, authorId?: string | string[]) {
           <Avatar name={user.name} src={user.avatarUrl} size="md" />
           <h2 className="text-xl font-bold"><Username value={user.name} /></h2>
         </section>
-        <PostList posts={user.posts} />
+        <PostList posts={user.posts} grid />
       </>
   );
 }
@@ -81,7 +81,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/perfil">
         <UpdateNameForm />
       </div>
       <h2 className="my-6 text-xl font-bold">Minhas publicações</h2>
-      {posts ? <PostList posts={posts} own /> : <p role="alert">Não foi possível carregar suas publicações.</p>}
+      {posts ? <PostList posts={posts} own grid /> : <p role="alert">Não foi possível carregar suas publicações.</p>}
     </>
   );
 }

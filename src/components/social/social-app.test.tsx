@@ -16,11 +16,15 @@ describe("SocialApp com dados de demonstração", () => {
     const demo = render(<SocialApp />);
     await user.click(screen.getByRole("link", { name: "Criar publicação" }));
     const input = await screen.findByLabelText("Imagem da publicação");
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.getByText(/demonstração/i)).toBeVisible();
+    expect(screen.getByText(/Dados fictícios/)).toBeVisible();
     await user.upload(input, new File(["mock"], "local.png", { type: "image/png" }));
     await screen.findByAltText("Prévia da imagem");
     await user.type(screen.getByLabelText("Legenda"), "Encontro local");
     await user.click(screen.getByRole("button", { name: "Publicar" }));
     expect(await screen.findByText("Encontro local")).toBeVisible();
+    expect(screen.getByRole("complementary")).toBeVisible();
     await user.click(screen.getByRole("link", { name: "Meu perfil" }));
     expect(await screen.findByText("3 publicações")).toBeVisible();
     expect(screen.getByAltText("Encontro local")).toBeVisible();
@@ -57,6 +61,7 @@ describe("SocialApp com dados de demonstração", () => {
     expect(perfil).toHaveAttribute("href", "#perfil/eu");
     await user.click(perfil);
     expect(await screen.findByRole("link", { name: "Editar perfil" })).toHaveAttribute("href", "#editar");
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
   });
 
   it("filtra perfis e abre o perfil de outro membro sem opção de edição", async () => {
@@ -72,7 +77,17 @@ describe("SocialApp com dados de demonstração", () => {
     expect(resultados.queryByRole("link", { name: /ana\.costa/i })).not.toBeInTheDocument();
     await user.click(resultados.getByRole("link", { name: /leo\.alves/i }));
     expect(await screen.findByText(/Entre projetos, trilhas e ilustrações/)).toBeVisible();
+    expect(within(screen.getByRole("complementary")).getByRole("link", { name: "Ver meu perfil" })).toHaveAttribute("href", "#perfil/eu");
     expect(screen.queryByRole("link", { name: "Editar perfil" })).not.toBeInTheDocument();
+  });
+
+  it("informa curtidas e comentários no link da foto da grade do próprio perfil", () => {
+    window.history.replaceState(null, "", "/demo#perfil/eu");
+    render(<SocialApp />);
+    const foto = screen.getByRole("link", { name: /Estudo de linhas da ponte/ });
+    expect(foto).toHaveAttribute("href", "#post/2");
+    expect(foto).toHaveAccessibleName(/18 curtidas/);
+    expect(foto).toHaveAccessibleName(/0 comentários/);
   });
 
   it("alterna a curtida local de uma publicação", async () => {

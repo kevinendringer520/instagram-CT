@@ -8,9 +8,11 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Username } from "@/components/ui/username";
+import { cn } from "@/lib/cn";
 import { mockPosts, mockProfiles } from "@/mocks/social";
 import type { SocialPost, SocialProfile } from "@/types/social";
 import { CreatePost, EditProfile } from "./social-forms";
+import { Caption } from "./caption";
 import "./social.css";
 
 const destinations = [
@@ -75,7 +77,7 @@ function Publication({ post, profiles, detail, update, onComment }: {
           className="h-auto max-h-[75dvh] w-full object-contain" />
       </a>
       <div className="px-4 pt-1 pb-4">
-        <div className="flex items-center gap-5">
+        <div className="mb-1 flex flex-wrap items-center gap-x-6 sm:gap-x-8">
           <button type="button" aria-label="Curtir" aria-pressed={post.liked}
             onClick={() => update({ ...post, liked: !post.liked, likes: post.likes + (post.liked ? -1 : 1) })}>
             {post.liked ? <PiHeartFill className="text-rose-600" /> : <PiHeart />} {post.likes}
@@ -85,7 +87,7 @@ function Publication({ post, profiles, detail, update, onComment }: {
             else onComment?.();
           }}><PiChatCircle /> {post.comments.length}</button>
         </div>
-        <p className="whitespace-pre-wrap"><a className="font-extrabold" href={"#perfil/" + author.id}><Username value={author.username} /></a>{" "}{post.caption}</p>
+        <p className="whitespace-pre-wrap text-pretty"><a className="font-extrabold" href={"#perfil/" + author.id}><Username value={author.username} /></a>{" "}<Caption text={post.caption} /></p>
         {detail && (
           <section className="mt-5 grid gap-3 border-t border-slate-200 pt-4">
             <h2 className="font-bold">Comentários</h2>
@@ -125,11 +127,16 @@ function Profile({ profile, posts }: { profile: SocialProfile; posts: SocialPost
       </div>
       <p className="my-5 whitespace-pre-wrap">{profile.bio}</p>
       <h3 className="mb-3 font-bold">{posts.length} {posts.length === 1 ? "publicação" : "publicações"}</h3>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className={cn("grid grid-cols-2 gap-2 sm:gap-3", posts.length >= 3 && "sm:grid-cols-3")}>
         {posts.map(post => (
-          <a key={post.id} href={"#post/" + post.id}>
-            <Image unoptimized width={320} height={320} src={post.image} alt={post.caption}
-              className="aspect-square w-full rounded-xl object-cover" />
+          <a key={post.id} href={"#post/" + post.id} className="group relative overflow-hidden rounded-xl bg-slate-100"
+            aria-label={`${post.caption} · ${post.likes} ${post.likes === 1 ? "curtida" : "curtidas"} · ${post.comments.length} ${post.comments.length === 1 ? "comentário" : "comentários"}`}>
+            <Image unoptimized width={480} height={480} src={post.image} alt={post.caption}
+              className="aspect-square w-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-[1.03]" />
+            <span aria-hidden className="absolute inset-0 flex flex-wrap items-end justify-center gap-x-4 bg-linear-to-t from-black/80 via-transparent to-transparent p-3 font-bold text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:transition-opacity">
+              <span className="flex items-center gap-1"><PiHeartFill />{post.likes}</span>
+              <span className="flex items-center gap-1"><PiChatCircle />{post.comments.length}</span>
+            </span>
           </a>
         ))}
       </div>
@@ -143,6 +150,7 @@ export function SocialApp() {
   const [posts, setPosts] = useState(mockPosts);
   const focusComment = useRef(false);
   const [view, id] = route.split("/");
+  const showSidebar = view !== "criar" && !(view === "perfil" && id === "eu");
   const me = profiles.find(p => p.id === "eu")!;
   const profile = profiles.find(p => p.id === id);
   const post = posts.find(p => p.id === id);
@@ -206,7 +214,7 @@ export function SocialApp() {
         </div>
       </header>
       <div className="social-note"><strong>Demonstração</strong> · Dados fictícios. Alterações só nesta aba, até recarregar.</div>
-      <div className="social-width social-body">
+      <div className={cn("social-width social-body", !showSidebar && "social-body-wide")}>
         <nav aria-label="Comunidade">
           {destinations.map(([path, label, Icon]) => (
             <a key={path} aria-label={label} href={"#" + path}
@@ -216,14 +224,16 @@ export function SocialApp() {
           ))}
         </nav>
         <main id="social-content" tabIndex={-1} key={route} className="grid min-w-0 gap-5 outline-none">{content()}</main>
-        <aside className="grid min-w-0 gap-4">
-          <section className="social-panel grid gap-4 p-5">
-            <Person profile={me} />
-            <p>{me.bio}</p>
-            <ButtonLink variant="secondary" href="#perfil/eu">Ver meu perfil</ButtonLink>
-          </section>
-          <Directory profiles={profiles.filter(p => p.id !== me.id)} />
-        </aside>
+        {showSidebar && (
+          <aside className="grid min-w-0 gap-4">
+            <section className="social-panel grid gap-4 p-5">
+              <Person profile={me} />
+              <p>{me.bio}</p>
+              <ButtonLink variant="secondary" href="#perfil/eu">Ver meu perfil</ButtonLink>
+            </section>
+            <Directory profiles={profiles.filter(p => p.id !== me.id)} />
+          </aside>
+        )}
       </div>
     </div>
   );
