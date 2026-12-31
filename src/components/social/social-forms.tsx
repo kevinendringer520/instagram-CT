@@ -8,6 +8,7 @@ import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { Username } from "@/components/ui/username";
 import type { SocialProfile } from "@/types/social";
 import { ImagePicker, useLocalImage } from "./image-picker";
 
@@ -23,7 +24,7 @@ function FormFooter({ label, blocked, onCancel }: {
       <p className="text-sm">Demonstração local. As alterações serão perdidas ao recarregar a página.</p>
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="ghost" onClick={onCancel}>Cancelar</Button>
-        <Button type="submit" disabled={blocked} className="text-[#00393b]!">{label}</Button>
+        <Button type="submit" disabled={blocked}>{label}</Button>
       </div>
     </>
   );
@@ -104,7 +105,7 @@ export function EditProfile({ profile, onSave, onCancel }: {
       <Field multiline label="Biografia" name="bio" value={bio} onChange={event => setBio(event.target.value)} />
       <section aria-label="Prévia do perfil" className="rounded-2xl bg-teal-50 p-4">
         <h2 className="mb-2 text-sm font-bold">Prévia do perfil</h2>
-        <strong>{name}</strong> @{username}
+        <strong>{name}</strong> <Username value={username} />
         <p className="whitespace-pre-wrap">{bio}</p>
       </section>
       <FormFooter label="Aplicar alterações" blocked={image.blocked} onCancel={onCancel} />

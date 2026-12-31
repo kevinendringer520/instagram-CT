@@ -41,7 +41,7 @@ describe("LoginForm", () => {
 
     expect(screen.queryByText(/Conta criada/)).not.toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Clique aqui para se cadastrar!" }))
+    expect(screen.getByRole("link", { name: "Não tem uma conta? Cadastre-se" }))
       .toHaveAttribute("href", "/cadastro");
     expect(screen.queryByText(/Não possui senha|recuperação de senha/i)).not.toBeInTheDocument();
   });

@@ -82,20 +82,7 @@
 
 #social-content > form { padding: clamp(1rem, 4vw, 2rem); }
 #social-content input:not([type=file]) { min-width: 0; min-height: 44px; }
-#social-content textarea { min-width: 0; min-height: clamp(6rem, 18dvh, 12rem); }
-
-.social-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #e5f1ee;
-  padding: 0.6rem 1rem;
-  min-height: 44px;
-  font-weight: 750;
-  border-radius: 0.85rem;
-}
-
-.social-action:hover { background: #d4e9e4; }
+#social-content textarea { min-width: 0; min-height: clamp(6rem, 18dvh, 12rem); resize: none; }
 
 @media (max-width: 1023px) {
   .social-body {

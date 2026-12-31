@@ -15,3 +15,58 @@
 body {
   @apply bg-ct-gray text-ct-black antialiased;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .post-card {
+    transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+
+  .post-photo-frame {
+    background: #f8fafc;
+  }
+
+  .post-photo {
+    transition: transform 220ms ease, filter 220ms ease;
+  }
+
+  .heart-ready {
+    transition: color 160ms ease, transform 160ms ease;
+  }
+
+  .post-edit-form,
+  .route-enter {
+    animation: content-enter 180ms ease-out both;
+  }
+
+  .heart-pop {
+    animation: heart-pop 220ms cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  @keyframes heart-pop {
+    0% { transform: scale(.65); }
+    65% { transform: scale(1.22); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes content-enter {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .post-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 10px 28px rgb(15 23 42 / 8%);
+      transform: translateY(-2px);
+    }
+
+    .post-photo-frame:hover .post-photo {
+      transform: scale(1.015);
+    }
+
+    .heart-ready:hover {
+      color: #e11d48;
+      transform: scale(1.08);
+    }
+  }
+}

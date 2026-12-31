@@ -71,6 +71,35 @@ it("permite curtir e descurtir publicação de terceiro sem autor disponível e 
   expect(vi.mocked(likeAction).mock.calls).toEqual([[post.id], [post.id], [post.id]]);
 });
 
+it("curte com duplo clique na foto sem repetir a operação nem descurtir uma curtida confirmada", async () => {
+  const user = userEvent.setup();
+  vi.mocked(likeAction).mockResolvedValue({ status: "success", result: { liked: true, likesCount: 1 } });
+  render(<PostList posts={[post]} />);
+  const foto = screen.getByRole("img", { name: post.description });
+
+  await user.dblClick(foto);
+  expect(await screen.findByRole("button", { name: "Descurtir · 1", pressed: true })).toBeVisible();
+  expect(likeAction).toHaveBeenCalledTimes(1);
+
+  await user.dblClick(foto);
+  expect(likeAction).toHaveBeenCalledTimes(1);
+});
+
+it("ignora novos duplos cliques na foto enquanto a curtida está pendente", async () => {
+  const user = userEvent.setup();
+  let confirmar!: (resposta: { status: "success"; result: { liked: boolean; likesCount: number } }) => void;
+  vi.mocked(likeAction).mockReturnValue(new Promise(resolve => { confirmar = resolve; }));
+  render(<PostList posts={[post]} />);
+  const foto = screen.getByRole("img", { name: post.description });
+
+  await user.dblClick(foto);
+  await user.dblClick(foto);
+  expect(likeAction).toHaveBeenCalledTimes(1);
+
+  confirmar({ status: "success", result: { liked: true, likesCount: 1 } });
+  expect(await screen.findByRole("button", { name: "Descurtir · 1", pressed: true })).toBeVisible();
+});
+
 it("permite editar e cancelar a exclusão da própria publicação", async () => {
   const user = userEvent.setup();
   render(<PostList posts={[post]} own />);

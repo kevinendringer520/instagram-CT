@@ -49,7 +49,7 @@ describe("RegisterForm", () => {
   it("oferece retorno ao login e informa erros locais sem enviar dados inválidos", async () => {
     const user = userEvent.setup();
     render(<RegisterForm />);
-    expect(screen.getByRole("link", { name: "Voltar ao login" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Já tem uma conta? Entrar" })).toHaveAttribute("href", "/login");
     const email = screen.getByLabelText("E-mail");
     const senha = screen.getByLabelText("Senha");
     const confirmar = screen.getByLabelText("Confirmar senha");

@@ -9,9 +9,6 @@ import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/form-state";
 
-const fieldStyle = "[&>label]:sr-only";
-const photoHint = "A foto pode ser configurada no perfil após o login.";
-
 export function RegisterForm() {
   const [state, formAction] = useActionState(registerAction, initialFormState);
 
@@ -22,7 +19,6 @@ export function RegisterForm() {
       <Field
         tone="dark"
         label="E-mail"
-        className={fieldStyle}
         required
         name="email"
         type="email"
@@ -34,20 +30,19 @@ export function RegisterForm() {
       <Field
         tone="dark"
         label="Nome de usuário"
-        className={fieldStyle}
         name="nome"
         autoComplete="username"
-        placeholder="Usuário (até 15 caracteres)"
+        icon={<PiUserCircleFill aria-hidden="true" />}
+        placeholder="Até 15 caracteres"
         required
         maxLength={15}
         defaultValue={state.values?.nome}
         errors={state.fieldErrors?.nome}
       />
-      <p className="text-sm text-white">Use pelo menos 6 caracteres e um caractere especial na senha.</p>
+      <p className="text-sm text-white">A senha precisa ter ao menos 6 caracteres e incluir um símbolo.</p>
       <Field
         tone="dark"
         label="Senha"
-        className={fieldStyle}
         name="senha"
         type="password"
         autoComplete="new-password"
@@ -60,7 +55,6 @@ export function RegisterForm() {
         tone="dark"
         label="Confirmar senha"
         passwordLabel="confirmação de senha"
-        className={fieldStyle}
         name="confirmarSenha"
         type="password"
         autoComplete="new-password"
@@ -74,11 +68,10 @@ export function RegisterForm() {
         <SubmitButton size="lg" pendingLabel="Cadastrando..." className="border border-white">
           Cadastrar
         </SubmitButton>
-        <PiUserCircleFill role="img" title={photoHint} aria-label={photoHint} className="text-white" />
       </div>
 
       <Link href="/login" className="mx-auto inline-flex min-h-11 items-center text-white underline underline-offset-4 hover:text-orange-200 focus-visible:outline-2 focus-visible:outline-offset-2">
-        Voltar ao login
+        Já tem uma conta? Entrar
       </Link>
     </form>
   );

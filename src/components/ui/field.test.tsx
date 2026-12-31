@@ -14,7 +14,9 @@ describe("Field", () => {
 
   it("renderiza textarea quando multiline", () => {
     render(<Field multiline label="Conteúdo" name="content" />);
-    expect(screen.getByLabelText("Conteúdo").tagName).toBe("TEXTAREA");
+    const textarea = screen.getByLabelText("Conteúdo");
+    expect(textarea.tagName).toBe("TEXTAREA");
+    expect(textarea).toHaveClass("resize-none");
   });
 });
 

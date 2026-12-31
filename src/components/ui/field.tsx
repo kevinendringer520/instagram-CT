@@ -39,9 +39,9 @@ export function Field(props: InputFieldProps | TextareaFieldProps) {
       </label>
       <div
         className={cn(
-          "flex items-start gap-3 transition focus-within:border-ct-orange",
-          multiline ? "rounded-2xl border-2 bg-white p-4" : "border-b-2 pb-2",
-          hasError ? "border-danger" : tone === "dark" ? "border-ct-orange/70" : "border-ct-orange/50",
+          "flex items-start gap-3 transition-colors focus-within:border-ct-orange/60",
+          multiline ? "rounded-2xl border bg-white p-4" : "border-b pb-2",
+          hasError ? "border-danger" : tone === "dark" ? "border-white/25" : "border-slate-300",
         )}
       >
         {icon && (
@@ -54,7 +54,7 @@ export function Field(props: InputFieldProps | TextareaFieldProps) {
             id={id}
             aria-invalid={hasError}
             aria-describedby={hasError ? errorId : undefined}
-            className={cn(control, "min-h-48 resize-y")}
+            className={cn(control, "min-h-48 resize-none")}
             {...(rest as ComponentProps<"textarea">)}
           />
         ) : (

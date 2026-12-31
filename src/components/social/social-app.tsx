@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PiArrowLeft, PiChatCircle, PiHeart, PiHeartFill, PiHouse, PiMagnifyingGlass, PiPaperPlaneTilt, PiPlusSquare, PiUserCircle } from "react-icons/pi";
 import { Avatar } from "@/components/ui/avatar";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Username } from "@/components/ui/username";
 import { mockPosts, mockProfiles } from "@/mocks/social";
 import type { SocialPost, SocialProfile } from "@/types/social";
 import { CreatePost, EditProfile } from "./social-forms";
@@ -29,7 +31,7 @@ function Person({ profile }: { profile: SocialProfile }) {
       <Avatar name={profile.name} src={profile.avatar} />
       <span className="min-w-0">
         <strong className="block">{profile.name}</strong>
-        <span className="block text-sm text-slate-600">@{profile.username}</span>
+        <span className="block text-sm text-slate-600"><Username value={profile.username} /></span>
       </span>
     </a>
   );
@@ -83,14 +85,16 @@ function Publication({ post, profiles, detail, update, onComment }: {
             else onComment?.();
           }}><PiChatCircle /> {post.comments.length}</button>
         </div>
-        <p className="whitespace-pre-wrap"><a className="font-extrabold" href={"#perfil/" + author.id}>{author.username}</a>{" "}{post.caption}</p>
+        <p className="whitespace-pre-wrap"><a className="font-extrabold" href={"#perfil/" + author.id}><Username value={author.username} /></a>{" "}{post.caption}</p>
         {detail && (
           <section className="mt-5 grid gap-3 border-t border-slate-200 pt-4">
             <h2 className="font-bold">Comentários</h2>
             {!post.comments.length && <p>Seja a primeira pessoa a comentar.</p>}
             {post.comments.map((comment, index) => (
               <div key={index}>
-                <a className="font-bold" href={"#perfil/" + comment.author}>@{profiles.find(p => p.id === comment.author)?.username}</a>{" "}
+                <a className="font-bold" href={"#perfil/" + comment.author}>
+                  <Username value={profiles.find(p => p.id === comment.author)?.username} />
+                </a>{" "}
                 <span>{comment.text}</span>
               </div>
             ))}
@@ -102,7 +106,7 @@ function Publication({ post, profiles, detail, update, onComment }: {
             }}>
               <input id="comment" className="min-w-0 flex-1 rounded-xl border border-slate-400 p-2" aria-label="Comentário"
                 placeholder="Escreva um comentário" value={text} onChange={e => setText(e.target.value)} />
-              <button aria-label="Enviar comentário" disabled={!text.trim()} className="justify-center rounded-xl bg-ct-orange disabled:opacity-50"><PiPaperPlaneTilt /></button>
+              <Button type="submit" aria-label="Enviar comentário" disabled={!text.trim()} size="sm"><PiPaperPlaneTilt /></Button>
             </form>
           </section>
         )}
@@ -116,8 +120,8 @@ function Profile({ profile, posts }: { profile: SocialProfile; posts: SocialPost
     <section className="social-panel p-4 sm:p-6">
       <div className="flex flex-wrap items-center gap-4">
         <Avatar size="md" name={profile.name} src={profile.avatar} />
-        <div className="min-w-0 flex-1"><h2 className="text-xl font-extrabold">{profile.name}</h2>@{profile.username}</div>
-        {profile.id === "eu" && <a className="social-action" href="#editar">Editar perfil</a>}
+        <div className="min-w-0 flex-1"><h2 className="text-xl font-extrabold">{profile.name}</h2><Username value={profile.username} /></div>
+        {profile.id === "eu" && <ButtonLink variant="secondary" href="#editar">Editar perfil</ButtonLink>}
       </div>
       <p className="my-5 whitespace-pre-wrap">{profile.bio}</p>
       <h3 className="mb-3 font-bold">{posts.length} {posts.length === 1 ? "publicação" : "publicações"}</h3>
@@ -216,7 +220,7 @@ export function SocialApp() {
           <section className="social-panel grid gap-4 p-5">
             <Person profile={me} />
             <p>{me.bio}</p>
-            <a className="social-action" href="#perfil/eu">Ver meu perfil</a>
+            <ButtonLink variant="secondary" href="#perfil/eu">Ver meu perfil</ButtonLink>
           </section>
           <Directory profiles={profiles.filter(p => p.id !== me.id)} />
         </aside>

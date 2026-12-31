@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <>
-      <h1>Realizar Cadastro</h1>
+      <h1>Criar sua conta</h1>
       <RegisterForm />
     </>
   );

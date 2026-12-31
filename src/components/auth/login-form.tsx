@@ -8,8 +8,6 @@ import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/form-state";
 
-const fieldStyle = "[&>label]:sr-only";
-
 export function LoginForm() {
   const [state, formAction] = useActionState(loginAction, initialFormState);
 
@@ -20,18 +18,16 @@ export function LoginForm() {
       <Field
         tone="dark"
         label="E-mail"
-        className={fieldStyle}
         name="email"
         type="email"
         autoComplete="email"
-        placeholder="Login"
+        placeholder="Digite seu e-mail"
         defaultValue={state.values?.email}
         errors={state.fieldErrors?.email}
       />
       <Field
         tone="dark"
         label="Senha"
-        className={fieldStyle}
         name="senha"
         type="password"
         required
@@ -48,7 +44,7 @@ export function LoginForm() {
         href="/cadastro"
         className="flex min-h-11 items-center justify-center text-center text-white underline underline-offset-4 hover:text-orange-200 focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        Clique aqui para se cadastrar!
+        Não tem uma conta? Cadastre-se
       </Link>
     </form>
   );

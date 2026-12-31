@@ -9,11 +9,11 @@
     --panel: min(700px, max(360px, 62.5dvh), 100cqi);
     width: var(--panel);
     max-width: 100%;
-    padding: calc(var(--panel) * 0.07);
-    background: #00393b;
+    padding: clamp(1.25rem, calc(var(--panel) * 0.07), 3rem);
+    background: linear-gradient(155deg, #06494b 0%, #00393b 58%, #002f31 100%);
     border: 1px solid white;
-    border-radius: min(40px, calc(var(--panel) * 0.08));
-    box-shadow: none;
+    border-radius: min(32px, calc(var(--panel) * 0.07));
+    box-shadow: 0 26px 70px rgb(0 29 31 / 30%), 0 8px 22px rgb(0 29 31 / 18%), inset 0 1px 0 rgb(255 255 255 / 9%);
   }
 
   .login-brand {
@@ -29,23 +29,28 @@
     font-weight: 300;
   }
 
-  div:has(> input) {
-    border: 2px solid var(--color-ct-orange);
-    border-radius: 8px;
-    padding: 0;
-    background: white;
+  form > div:has(> label) > div {
+    border: 1px solid rgb(255 255 255 / 58%);
+    border-radius: 10px;
+    padding-inline: 0.85rem;
+    background: rgb(255 255 255 / 98%);
 
     &:focus-within {
-      outline: 2px solid white;
+      border-color: var(--color-ct-orange);
+      outline: 2px solid rgb(255 255 255 / 80%);
       outline-offset: 3px;
+    }
+
+    &[class*="border-danger"] {
+      border-color: var(--color-danger);
     }
   }
 
   input {
     color: var(--color-ct-black);
     min-width: 0;
-    height: max(44px, calc(var(--panel) * 0.09 - 4px));
-    padding-inline: 4%;
+    height: max(46px, calc(var(--panel) * 0.085 - 2px));
+    padding-inline: 0.2rem;
     font-size: max(1rem, calc(var(--panel) * 0.045));
     line-height: 1.2;
 
@@ -57,6 +62,30 @@
 
   input::-ms-reveal {
     display: none;
+  }
+
+  label {
+    margin-bottom: 0.35rem;
+    font-size: max(0.875rem, calc(var(--panel) * 0.027));
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+  }
+
+  form > div:has(> label) > div > button[type="button"] {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    color: #17494a;
+    font-size: 1.25rem;
+    border-radius: 0.5rem;
+    &:hover {
+      background: rgb(255 106 0 / 12%);
+    }
+  }
+
+  form > div:has(> label) > div > span {
+    flex-shrink: 0;
+    color: #31585a;
   }
 
   button[type="submit"] {
@@ -152,17 +181,27 @@
   h1 {
     color: white;
     text-align: center;
-    font-size: max(1.25rem, calc(var(--panel) * 0.055));
-    line-height: 1.25;
-    margin-bottom: calc(var(--panel) * 0.03);
+    font-size: max(1.7rem, calc(var(--panel) * 0.062));
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin-bottom: calc(var(--panel) * 0.025);
   }
 
   form {
     gap: clamp(0.75rem, 2.6dvh, 2rem);
   }
 
-  input::placeholder {
-    font-size: min(1em, max(0.875rem, calc(var(--panel) * 0.041)));
+  form > p.text-sm {
+    margin-top: -0.4rem;
+    margin-bottom: -0.2rem;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--color-ct-orange);
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: rgb(255 255 255 / 8%);
+    color: rgb(255 255 255 / 92%);
+    font-size: 0.875rem;
+    line-height: 1.45;
   }
 
   .register-actions {
@@ -171,16 +210,10 @@
     justify-content: center;
     gap: max(0.5rem, calc(var(--panel) * 0.02));
 
-    > svg {
-      width: max(44px, calc(var(--panel) * 0.1));
-      height: auto;
-      flex-shrink: 0;
+    button[type="submit"] {
+      width: min(100%, 14rem);
+      min-width: min(100%, 7rem);
     }
-  }
-
-  button[type="submit"] {
-    width: 43%;
-    min-width: fit-content;
   }
 
   @media (max-height: 700px) {
@@ -215,5 +248,58 @@
       min-width: 0;
       gap: 0.5rem;
     }
+  }
+}
+
+.ct-auth a[href="/cadastro"],
+.ct-auth a[href="/login"] {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 7%);
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+
+  &:hover {
+    color: white;
+    border-color: rgb(255 255 255 / 75%);
+    background: rgb(255 255 255 / 14%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-ct-orange);
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ct-auth > div {
+    --panel: 100%;
+    width: 100%;
+    min-width: 0;
+    padding: 1.25rem 1rem;
+  }
+
+  .ct-auth a[href="/cadastro"],
+  .ct-auth a[href="/login"] {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .ct-auth .login-brand {
+    width: 88%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-auth a[href="/cadastro"],
+  .ct-auth a[href="/login"] {
+    transition: none;
   }
 }

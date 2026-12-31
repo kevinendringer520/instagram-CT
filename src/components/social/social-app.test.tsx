@@ -49,6 +49,7 @@ describe("SocialApp com dados de demonstração", () => {
   it("oferece os destinos do feed e permite acessar o próprio perfil", async () => {
     const user = userEvent.setup();
     render(<SocialApp />);
+    expect(screen.getByRole("link", { name: "@ana.costa" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Feed" })).toHaveAttribute("href", "#feed");
     expect(screen.getByRole("link", { name: "Criar publicação" })).toHaveAttribute("href", "#criar");
     expect(screen.getByRole("link", { name: "Buscar" })).toHaveAttribute("href", "#buscar");

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
+import { ButtonLink } from "@/components/ui/button";
 import { PostList } from "@/components/social/post-list";
 import { CreatePost } from "@/components/social/social-forms";
 import { listPosts } from "@/services/post.service";
@@ -21,7 +21,7 @@ export default async function FeedPage({ searchParams }: PageProps<"/feed">) {
   return (
     <>
       <PageHeader title="Feed" action={
-        <Link href="/feed?criar=1" className="rounded-xl bg-ct-orange px-5 py-3 font-bold">Criar publicação</Link>
+        <ButtonLink href="/feed?criar=1">Criar publicação</ButtonLink>
       } />
       {posts ? <PostList posts={posts} currentUserId={me?.id} /> : <p role="alert">Não foi possível carregar o feed. Tente novamente.</p>}
     </>
